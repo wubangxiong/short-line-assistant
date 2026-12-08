@@ -43,6 +43,19 @@ body::before{
   -webkit-mask-image:radial-gradient(88% 64% at 50% 0%,#000 20%,transparent 92%);
   mask-image:radial-gradient(88% 64% at 50% 0%,#000 20%,transparent 92%);
 }
+/* 缓慢游走的极光层，增强视觉冲击 */
+body::after{
+  content:"";position:fixed;inset:-25%;z-index:0;pointer-events:none;filter:blur(12px);opacity:.8;
+  background:
+    radial-gradient(38vw 30vw at 18% 22%,rgba(74,123,255,.16),transparent 62%),
+    radial-gradient(34vw 26vw at 82% 46%,rgba(138,43,255,.14),transparent 64%),
+    radial-gradient(30vw 24vw at 55% 88%,rgba(0,229,255,.1),transparent 66%);
+  animation:auroraMove 22s ease-in-out infinite alternate;
+}
+@keyframes auroraMove{
+  0%{transform:translate3d(-2%,-1%,0) scale(1)}
+  100%{transform:translate3d(3%,2%,0) scale(1.12)}
+}
 button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 input{font-family:inherit}
 a{color:inherit}
@@ -408,11 +421,90 @@ input[type=range]::-webkit-slider-thumb{
 .wxfloat:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(0,0,0,.45),0 0 26px rgba(74,123,255,.35)}
 .wxfloat:active{transform:translateY(1px)}
 
+/* ---------- 跑马灯 ---------- */
+.ticker{
+  position:relative;overflow:hidden;height:31px;margin:0 0 12px;border-radius:10px;
+  background:linear-gradient(90deg,rgba(74,123,255,.09),rgba(138,43,255,.07),rgba(0,229,255,.06));
+  border:1px solid rgba(74,123,255,.18);
+}
+.ticker::before,.ticker::after{
+  content:"";position:absolute;top:0;bottom:0;width:46px;z-index:2;pointer-events:none;
+}
+.ticker::before{left:0;background:linear-gradient(90deg,#050814,transparent)}
+.ticker::after{right:0;background:linear-gradient(270deg,#050814,transparent)}
+.ticker-track{display:flex;align-items:center;height:100%;white-space:nowrap;will-change:transform;animation:tickMove 46s linear infinite}
+.ticker:hover .ticker-track{animation-play-state:paused}
+@keyframes tickMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tk-item{display:inline-flex;align-items:center;gap:5px;padding:0 17px;font-size:10.5px;color:var(--text2);letter-spacing:.4px}
+.tk-item b{font-family:var(--num);font-weight:700}
+.tk-item i{font-style:normal;font-family:var(--num);font-weight:700}
+.tk-sep{color:rgba(120,160,255,.3)}
+
+/* ---------- 实时 K 线 ---------- */
+.kline-card{margin-bottom:14px}
+.kline-grid{display:grid;grid-template-columns:minmax(0,1fr) 322px;gap:16px}
+.kline-live{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kl-price{font-size:20px;font-weight:800;letter-spacing:.4px;transition:color .35s}
+.kl-pct{padding:1px 7px;border-radius:6px;font-size:10.5px;font-weight:700;font-family:var(--num);transition:background .3s,color .3s}
+.kl-pct.up{color:var(--up);background:rgba(255,59,92,.13)}
+.kl-pct.down{color:var(--down);background:rgba(31,214,162,.12)}
+.kl-tag{font-size:9px;color:var(--dim);letter-spacing:.6px}
+.kl-flash{animation:klFlash .45s ease}
+@keyframes klFlash{0%{opacity:.35}100%{opacity:1}}
+
+.ai-feed-wrap{display:flex;flex-direction:column;min-width:0;padding-left:16px;border-left:1px solid rgba(120,160,255,.1)}
+.af-head{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--text);letter-spacing:.6px;margin-bottom:10px;white-space:nowrap}
+.af-sub{margin-left:auto;font-size:8px;letter-spacing:1.6px;color:var(--dim)}
+.ai-feed{flex:1;display:flex;flex-direction:column;gap:7px;height:252px;overflow:hidden}
+.af-item{
+  padding:8px 10px;border-radius:9px;font-size:10.5px;line-height:1.62;color:var(--text2);
+  background:rgba(74,123,255,.055);border:1px solid rgba(74,123,255,.14);
+  border-left:2px solid var(--ac,#4a7bff);
+  animation:afIn .55s cubic-bezier(.2,.9,.3,1.1) both;
+}
+@keyframes afIn{from{opacity:0;transform:translateY(-9px)}to{opacity:1;transform:none}}
+.af-item .af-t{display:block;font-size:8.5px;color:var(--dim);margin-bottom:3px;letter-spacing:.7px;font-family:var(--num)}
+.af-item b{color:var(--text);font-weight:700}
+.af-item i{font-style:normal;font-family:var(--num);color:var(--gold);font-weight:700}
+.af-item.hot{background:linear-gradient(120deg,rgba(255,59,92,.1),rgba(255,214,10,.05));border-color:rgba(255,110,90,.24);border-left-color:var(--up)}
+
+/* ---------- 爆发光环 / 开场遮罩 ---------- */
+.fx-burst{
+  position:fixed;width:16px;height:16px;border:2px solid var(--gold);border-radius:50%;
+  transform:translate(-50%,-50%);pointer-events:none;z-index:120;
+  box-shadow:0 0 16px currentColor;
+  animation:fxBurst .95s cubic-bezier(.2,.8,.2,1) forwards;
+}
+@keyframes fxBurst{
+  0%{opacity:.95;transform:translate(-50%,-50%) scale(.35)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(5.4)}
+}
+#boot{
+  position:fixed;inset:0;z-index:200;display:grid;place-items:center;
+  background:radial-gradient(1100px 620px at 50% 34%,#0b1435,#050814 60%,#03050b);
+  transition:opacity .7s ease,visibility .7s;
+}
+#boot.out{opacity:0;visibility:hidden}
+.boot-in{text-align:center;animation:bootPop .9s cubic-bezier(.2,.9,.3,1.08) both}
+.boot-mark{
+  font-size:27px;font-weight:800;letter-spacing:4px;
+  background:linear-gradient(100deg,#fff,var(--blue) 52%,var(--purple));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.boot-mark small{display:block;font-size:8.5px;font-weight:700;letter-spacing:5px;margin-top:8px;color:var(--dim);-webkit-text-fill-color:var(--dim)}
+.boot-bar{width:210px;height:2px;margin:18px auto 0;border-radius:2px;overflow:hidden;background:rgba(120,160,255,.16)}
+.boot-bar i{display:block;height:100%;width:40%;background:linear-gradient(90deg,transparent,var(--blue),var(--purple),transparent);animation:bootRun 1.05s linear infinite}
+@keyframes bootRun{0%{transform:translateX(-110%)}100%{transform:translateX(360%)}}
+@keyframes bootPop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+
 /* ---------- 响应式 ---------- */
 @media (max-width:1180px){
   .mood-grid{grid-template-columns:330px minmax(0,1fr)}
   .trend-card{grid-column:1/-1}
   .metric-grid{grid-template-columns:repeat(3,1fr)}
+  .kline-grid{grid-template-columns:1fr}
+  .ai-feed-wrap{padding-left:0;border-left:none;border-top:1px solid rgba(120,160,255,.1);padding-top:12px}
+  .ai-feed{height:150px}
 }
 @media (max-width:980px){
   .wrap{padding:0 16px 44px}
@@ -448,6 +540,13 @@ input[type=range]::-webkit-slider-thumb{
 </head>
 <body>
 
+<div id="boot" aria-hidden="false">
+  <div class="boot-in">
+    <div class="boot-mark">短线助手<small>SHORT-LINE DESK</small></div>
+    <div class="boot-bar"><i></i></div>
+  </div>
+</div>
+
 <div class="wrap">
 
   <header class="top">
@@ -466,12 +565,34 @@ input[type=range]::-webkit-slider-thumb{
     </div>
     <div class="top-right">
       <span class="pill live"><i class="dot" id="mktDot"></i><span id="mktStatus">交易中</span></span>
-      <span class="pill mock">模拟数据</span>
+      <span class="pill mock" id="dataBadge">模拟数据</span>
       <span class="clock num" id="clock">--:--:--</span>
     </div>
   </header>
 
+  <div class="ticker" aria-hidden="true"><div class="ticker-track" id="tickerTrack"></div></div>
+
   <section class="idx-strip" id="idxStrip" aria-label="指数行情"></section>
+
+  <section class="card kline-card" aria-label="实时K线">
+    <div class="c-head">
+      <span class="c-ico">▥</span>
+      <span class="c-title">实时盘口 K 线</span>
+      <span class="c-sub">LIVE 1-MIN CANDLE</span>
+      <span class="c-right kline-live">
+        <span class="kl-price num" id="klPrice">2286.42</span>
+        <span class="kl-pct num" id="klPct">+1.86%</span>
+        <span class="kl-tag" id="klTag">创业板指 · 分时主图</span>
+      </span>
+    </div>
+    <div class="kline-grid">
+      <div class="chart" id="kChart" style="height:302px"></div>
+      <div class="ai-feed-wrap">
+        <div class="af-head"><i class="dot"></i>AI 实时解读<span class="af-sub">AI INSIGHT STREAM</span></div>
+        <div class="ai-feed" id="aiFeed" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
 
   <section class="mood-grid">
     <div class="card mood-card">
@@ -647,7 +768,7 @@ input[type=range]::-webkit-slider-thumb{
   </section>
 
   <footer class="foot">
-    <b>短线助手 · SHORT-LINE DESK</b> — 纯前端交互演示，页面内行情、连板梯队、资金与回测数据均由本地模拟生成，仅用于产品形态展示，不构成任何投资建议。<br>
+    <b>短线助手 · SHORT-LINE DESK</b> — 指数行情优先接入公开实时快照，不可用时自动回落本地模拟；连板梯队、资金与回测数据由本地模拟生成，仅用于产品形态展示，不构成任何投资建议。<br>
     市场有风险，入市需谨慎；历史回测不代表未来收益。
   </footer>
 </div>
@@ -676,6 +797,6 @@ input[type=range]::-webkit-slider-thumb{
 <button class="wxfloat" id="wxFloat" aria-label="专业量化交流">📈 专业量化</button>
 
 <script src="assets/echarts.min.js"></script>
-<script src="assets/app.js?v=20261225"></script>
+<script src="assets/app.js?v=20261226"></script>
 </body>
 </html>
