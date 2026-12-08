@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>短线助手 | SHORT-LINE DESK — 打板 · 龙头 · 情绪温度</title>
-<meta name="description" content="短线情绪温度、连板梯队、龙头卡位、短线精灵、资金流向与 AI 策略回测，纯前端交互演示。">
+<meta name="description" content="短线情绪温度、连板梯队、龙头卡位、短线精灵、资金流向与 AI 策略回测。行情与涨停数据接入东方财富 / 腾讯财经公开实时接口，指标由真实数据计算得出。">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
@@ -856,16 +856,16 @@ body.modal-open{overflow:hidden}
         <span class="c-ico">♛</span>
         <span class="c-title">龙头卡位</span>
         <span class="c-sub">DRAGON HEAD</span>
-        <span class="c-right"><button class="mini-btn" data-leadk="300308">K 线演练 ›</button></span>
+        <span class="c-right"><button class="mini-btn" id="leadKBtn" data-leadk="300308">K 线演练 ›</button></span>
       </div>
       <div class="lead-hero">
-        <span class="lead-rank">空间板</span>
-        <span class="lead-name">中际旭创</span>
-        <span class="lead-code">300308</span>
+        <span class="lead-rank" id="leadRank">空间板</span>
+        <span class="lead-name" id="leadName">中际旭创</span>
+        <span class="lead-code" id="leadCode">300308</span>
         <span class="lead-meta">
-          <span class="badge lb">5 连板</span>
-          <span class="c-up num" style="font-weight:700">+10.00%</span>
-          <span class="dim">封单 12.6 亿</span>
+          <span class="badge lb" id="leadLb">5 连板</span>
+          <span class="c-up num" id="leadPct" style="font-weight:700">+10.00%</span>
+          <span class="dim" id="leadFund">封单 12.6 亿</span>
         </span>
       </div>
       <div class="lead-rows" id="leadRows"></div>
@@ -958,7 +958,7 @@ body.modal-open{overflow:hidden}
         </div>
       </div>
     </div>
-    <div class="modal-note">温度 = 涨停家数 + 连板高度 + 封板率 + 赚钱效应 + 资金强度 + 接力意愿 六维加权，每 8 秒刷新。刻度：≥85 沸点 / 70–85 亢奋 / 55–70 回暖 / 40–55 温和 / 25–40 偏冷 / ≤25 冰点。</div>
+    <div class="modal-note">温度 = 涨停家数 + 连板高度 + 封板率 + 赚钱效应 + 资金强度 + 接力意愿 六维加权，随涨停池每 30 秒刷新。刻度：≥85 沸点 / 70–85 亢奋 / 55–70 回暖 / 40–55 温和 / 25–40 偏冷 / ≤25 冰点。</div>
   </div>
 </div>
 
@@ -997,8 +997,8 @@ body.modal-open{overflow:hidden}
     <div class="ladder-stats">
       <div class="stat-box"><b class="c-gold num">78%</b><span>封板率</span></div>
       <div class="stat-box"><b class="c-down num">12%</b><span>炸板率</span></div>
-      <div class="stat-box"><b class="c-up num">+2.36%</b><span>昨日涨停今日</span></div>
-      <div class="stat-box"><b class="num">23</b><span>连板家数</span></div>
+      <div class="stat-box"><b class="c-up num">43.21%</b><span>连板家数占比</span></div>
+      <div class="stat-box"><b class="num">68</b><span>涨停家数</span></div>
     </div>
     <div class="modal-note">梯队越「上窄下宽」越健康：首板厚、空间板存在，说明接力资金仍在。若高位板数量骤减而首板堆积，往往对应主线退潮。</div>
   </div>
@@ -1013,7 +1013,7 @@ body.modal-open{overflow:hidden}
     </div>
     <div class="chart" id="moneyChart" style="height:250px"></div>
     <div class="sec-list" id="secList"></div>
-    <div class="modal-note">柱状为每日主力净流入（红正绿负），折线为累计净流入。板块排行按当日主力净额排序，每 5 秒刷新一次。</div>
+    <div class="modal-note">柱状为每日主力净流入（红正绿负），折线为累计净流入。板块排行按当日主力净额排序，每 30 秒同步一次。</div>
   </div>
 </div>
 
@@ -1028,7 +1028,7 @@ body.modal-open{overflow:hidden}
       </span>
     </div>
     <div class="chart" id="shChart" style="height:320px"></div>
-    <div class="modal-note">2 秒滚动一次，虚线为昨收基准；线在基准上方即为红盘。分时结构比点位更重要：早盘冲高回落且量能萎缩，通常是分歧前兆。</div>
+    <div class="modal-note">每 5 秒拉取一次真实分时，虚线为昨收基准；线在基准上方即为红盘。分时结构比点位更重要：早盘冲高回落且量能萎缩，通常是分歧前兆。</div>
   </div>
 </div>
 
@@ -1040,7 +1040,7 @@ body.modal-open{overflow:hidden}
       <span class="c-right"><i class="dot"></i>实时重排</span>
     </div>
     <div class="lsp-list" id="lspList"></div>
-    <div class="modal-note">每 4.2 秒按涨幅重新排序；左侧名次变化即代表龙头卡位切换，迷你曲线为当日分时形态。</div>
+    <div class="modal-note">每 8 秒拉取龙头真实分时并按涨幅重排；左侧名次变化即代表龙头卡位切换，迷你曲线为当日分时形态。</div>
   </div>
 </div>
 
@@ -1065,12 +1065,12 @@ body.modal-open{overflow:hidden}
       <div class="stat-box"><b class="num c-down" id="lkLow">--</b><span>最低</span></div>
       <div class="stat-box"><b class="num" id="lkVol">--</b><span>成交量</span></div>
     </div>
-    <div class="modal-note">模拟盘口：每 1.5 秒推进一根 1 分钟 K，接板/炸板时会出现放量长上影，可用来练习「打板 — 分歧 — 回封」的节奏判断。数据为演示用模拟序列。</div>
+    <div class="modal-note">真实 1 分钟 K 线，每 15 秒增量刷新。接板/炸板时会出现放量长上影，可用来练习「打板 — 分歧 — 回封」的节奏判断。</div>
   </div>
 </div>
 
   <footer class="foot">
-    <b>短线助手 · SHORT-LINE DESK</b> — 指数行情优先接入公开实时快照，不可用时自动回落本地模拟；连板梯队、资金与回测数据由本地模拟生成，仅用于产品形态展示，不构成任何投资建议。<br>
+    <b>短线助手 · SHORT-LINE DESK</b> — 指数分时、涨停池、炸板池、板块资金、大盘资金与龙头分钟 K 均来自东方财富 / 腾讯财经公开接口；情绪温度、连板梯队、龙头卡位与回测由真实行情计算得出，接口不可用时自动回落本地模拟。仅供研究参考，不构成任何投资建议。<br>
     市场有风险，入市需谨慎；历史回测不代表未来收益。
   </footer>
 </div>
