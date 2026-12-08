@@ -979,7 +979,7 @@
     var box = document.getElementById('leadRows');
     if (!box) return;
     box.innerHTML = LEADS.map(function (x, i) {
-      return '<div class="lead-row">' +
+      return '<div class="lead-row" data-leadk="' + leadCodeOf(x.stk) + '" role="button" tabindex="0">' +
         '<span class="rk">' + (i + 1) + '</span>' +
         '<span class="sec">' + x.sec + '</span>' +
         '<span class="stk">' + x.stk + (i === 0 ? ' <span style="color:' + COLOR.gold + ';font-size:9px">空间板</span>' : '') + '</span>' +
@@ -1724,6 +1724,349 @@
     if (read) read.addEventListener('click', aiRead);
   }
 
+  /* ================= 弹窗层 ================= */
+  var MODAL_CHARTS = {
+    'm-radar': { id: 'radarChart', draw: renderRadar },
+    'm-trend': { id: 'trendChart', draw: renderTrend },
+    'm-ladder': { id: 'ladderChart', draw: renderLadder },
+    'm-money': { id: 'moneyChart', draw: renderMoney },
+    'm-sh': { id: 'shChart', draw: renderSh },
+    'm-leadk': { id: 'leadChart', draw: renderLeadK }
+  };
+  var modalOpenKey = null;
+
+  function focusModalChart(key) {
+    var cfg = MODAL_CHARTS[key];
+    if (!cfg) return;
+    var c = charts[cfg.id];
+    if (!c) {
+      cfg.draw(true);
+      c = charts[cfg.id];
+    } else {
+      try { c.resize(); } catch (e) { /* ignore */ }
+    }
+    if (c) setTimeout(function () { try { c.resize(); } catch (e) { /* ignore */ } }, 90);
+  }
+
+  function openModal(key) {
+    var m = document.getElementById(key);
+    if (!m) return;
+    if (modalOpenKey && modalOpenKey !== key) closeModal();
+    m.classList.add('on');
+    m.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('modal-open');
+    modalOpenKey = key;
+    focusModalChart(key);
+  }
+
+  function closeModal() {
+    if (!modalOpenKey) return;
+    var m = document.getElementById(modalOpenKey);
+    if (m) {
+      m.classList.remove('on');
+      m.setAttribute('aria-hidden', 'true');
+    }
+    modalOpenKey = null;
+    document.body.classList.remove('modal-open');
+  }
+
+  function initModals() {
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var opener = t.closest('[data-modal]');
+      if (opener) {
+        e.preventDefault();
+        openModal(opener.getAttribute('data-modal'));
+        return;
+      }
+      var lead = t.closest('[data-leadk]');
+      if (lead) {
+        e.preventDefault();
+        openLeadKline(lead.getAttribute('data-leadk'));
+        return;
+      }
+      if (t.closest('.modal-x') || (t.classList && t.classList.contains('modal-mask'))) {
+        e.preventDefault();
+        closeModal();
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.key === 'Esc') closeModal();
+    });
+  }
+
+  /* ================= 磁贴数值镜像 ================= */
+  function syncTiles() {
+    var info = moodInfo(MOOD.v);
+    setText('tMood', MOOD.v.toFixed(1));
+    setText('tMoodZone', info.zone + ' · 较昨日 ' + sign(MOOD.delta) + MOOD.delta.toFixed(1));
+    var bar = document.getElementById('tMoodBar');
+    if (bar) {
+      bar.style.width = clamp(MOOD.v, 0, 100).toFixed(0) + '%';
+      bar.style.background = 'linear-gradient(90deg,' + info.color + ',rgba(0,229,255,.9))';
+    }
+
+    var rsum = 0;
+    RADAR_TODAY.forEach(function (v) { rsum += v; });
+    setText('tRadar', '均 ' + Math.round(rsum / RADAR_TODAY.length));
+
+    if (TREND.data.length) setText('tTrend', TREND.data[TREND.data.length - 1].toFixed(1));
+
+    var lbTotal = LADDER.vals[1] + LADDER.vals[2] + LADDER.vals[3] + LADDER.vals[4];
+    setText('tLadder', lbTotal + ' 家');
+
+    var mt = MONEY.cum.length ? MONEY.cum[MONEY.cum.length - 1] : 0;
+    setText('tMoney', sign(mt) + Math.round(mt) + ' 亿');
+
+    var sp = SH.prev ? (SH.price - SH.prev) / SH.prev * 100 : 0;
+    setText('tSh', SH.price.toFixed(2));
+    var shSub = document.getElementById('tShSub');
+    if (shSub) {
+      shSub.textContent = sign(sp) + sp.toFixed(2) + '%';
+      shSub.className = 'tile-sub num ' + (sp >= 0 ? 'c-up' : 'c-down');
+    }
+
+    if (LSP.length) {
+      var top = LSP.slice().sort(function (a, b) { return b.pct - a.pct; })[0];
+      setText('tLsp', top.stk);
+    }
+
+    setText('tLeadK', LEADK.code);
+    setText('tLeadKSub', LEADK.name + ' · 1 分钟 K');
+  }
+
+  /* ================= 龙头 K 线演练 ================= */
+  var LEADK_LIST = [
+    { code: '300308', stk: '中际旭创', lb: '5 连板', price: 186.4 },
+    { code: '300502', stk: '新易盛', lb: '4 连板', price: 128.7 },
+    { code: '300442', stk: '润泽科技', lb: '3 连板', price: 57.3 },
+    { code: '688256', stk: '寒武纪', lb: '3 连板', price: 412.6 },
+    { code: '002050', stk: '三花智控', lb: '2 连板', price: 34.8 },
+    { code: '600893', stk: '航发动力', lb: '2 连板', price: 42.1 },
+    { code: '300059', stk: '东方财富', lb: '首板', price: 21.6 },
+    { code: '002085', stk: '万丰奥威', lb: '首板', price: 18.9 }
+  ];
+  var LEADK = {
+    chart: null, code: '300308', name: '中际旭创', lb: '5 连板', price: 186.4,
+    times: [], candle: [], vol: []
+  };
+
+  function leadItem(code) {
+    var f = LEADK_LIST[0];
+    LEADK_LIST.forEach(function (x) { if (x.code === code) f = x; });
+    return f;
+  }
+
+  function leadCodeOf(stk) {
+    var f = null;
+    LEADK_LIST.forEach(function (x) { if (x.stk === stk) f = x; });
+    return f ? f.code : LEADK_LIST[0].code;
+  }
+
+  function renderLkTabs() {
+    var box = document.getElementById('lkTabs');
+    if (!box) return;
+    box.innerHTML = LEADK_LIST.map(function (x) {
+      return '<button class="lk-tab' + (x.code === LEADK.code ? ' on' : '') + '" type="button" data-leadk="' +
+        x.code + '">' + x.stk + '</button>';
+    }).join('');
+  }
+
+  function seedLeadKline(item) {
+    var n = 60, i, base = item.price * 0.9, prev = base;
+    var now = Date.now();
+    LEADK.times = [];
+    LEADK.candle = [];
+    LEADK.vol = [];
+    for (i = n - 1; i >= 0; i--) {
+      var d = new Date(now - i * 60000);
+      LEADK.times.push(pad2(d.getHours()) + ':' + pad2(d.getMinutes()));
+      var drift = (item.price - base) / n;
+      var o = prev;
+      var cl = clamp(o + drift + rnd(-item.price * 0.0045, item.price * 0.005),
+        o * 0.985, o * 1.025);
+      var hi = Math.max(o, cl) + rnd(0, item.price * 0.0035);
+      var lo = Math.min(o, cl) - rnd(0, item.price * 0.0035);
+      LEADK.candle.push([+o.toFixed(2), +cl.toFixed(2), +lo.toFixed(2), +hi.toFixed(2)]);
+      LEADK.vol.push(Math.round(rnd(1800, 7200)));
+      prev = cl;
+    }
+    LEADK.candle[n - 1][1] = item.price;
+  }
+
+  function updateLeadHead() {
+    var cd = LEADK.candle;
+    if (!cd.length) return;
+    var open = cd[0][0];
+    var last = cd[cd.length - 1][1];
+    var pct = (last - open) / open * 100;
+    setText('lkName', LEADK.name);
+    setText('lkCode', LEADK.code);
+    setText('lkLb', LEADK.lb);
+
+    var pe = document.getElementById('lkPct');
+    if (pe) {
+      pe.textContent = sign(pct) + pct.toFixed(2) + '%';
+      pe.className = 'num ' + (pct >= 0 ? 'c-up' : 'c-down');
+      pe.style.fontWeight = '700';
+    }
+
+    var hi = 0, lo = Infinity, vol = 0;
+    cd.forEach(function (k) {
+      if (k[3] > hi) hi = k[3];
+      if (k[2] < lo) lo = k[2];
+    });
+    LEADK.vol.forEach(function (v) { vol += v; });
+
+    setText('lkOpen', fmt(open));
+    setText('lkHigh', fmt(hi));
+    setText('lkLow', fmt(lo));
+    setText('lkVol', (vol / 10000).toFixed(1) + ' 万手');
+  }
+
+  function renderLeadK(first) {
+    var c = first ? (LEADK.chart || initChart('leadChart')) : LEADK.chart;
+    LEADK.chart = c;
+    if (!c) return;
+
+    var ma5 = maList(LEADK.candle, 5);
+    var ma10 = maList(LEADK.candle, 10);
+    var volData = LEADK.vol.map(function (v, i) {
+      var cd = LEADK.candle[i];
+      var up = cd[1] >= cd[0];
+      return { value: v, itemStyle: { color: up ? 'rgba(255,59,92,.55)' : 'rgba(31,214,162,.5)' } };
+    });
+
+    c.setOption({
+      animation: true,
+      animationDuration: 240,
+      animationDurationUpdate: 220,
+      animationEasingUpdate: 'linear',
+      axisPointer: { link: [{ xAxisIndex: 'all' }], label: { backgroundColor: '#1b2748', color: '#dce8ff', fontSize: 10 } },
+      tooltip: {
+        trigger: 'axis',
+        backgroundColor: 'rgba(9,15,32,.95)',
+        borderColor: 'rgba(74,123,255,.34)',
+        borderWidth: 1,
+        padding: [7, 10],
+        textStyle: { color: COLOR.text2, fontSize: 10.5 },
+        formatter: function (ps) {
+          if (!ps || !ps.length) return '';
+          var i = ps[0].dataIndex;
+          var cd = LEADK.candle[i] || [];
+          var up = cd[1] >= cd[0];
+          var s = '<b style="color:#e8f0ff">' + LEADK.times[i] + '</b><br/>';
+          s += '开 ' + fmt(cd[0]) + '　收 <b style="color:' + (up ? COLOR.up : COLOR.down) + '">' + fmt(cd[1]) + '</b><br/>';
+          s += '高 ' + fmt(cd[3]) + '　低 ' + fmt(cd[2]) + '<br/>';
+          s += '量 ' + money2(LEADK.vol[i] || 0) + ' 手';
+          return s;
+        }
+      },
+      grid: [
+        { left: 52, right: 18, top: 24, bottom: '28%' },
+        { left: 52, right: 18, height: '14%', bottom: 10 }
+      ],
+      xAxis: [
+        {
+          type: 'category', data: LEADK.times, gridIndex: 0, boundaryGap: true,
+          axisLine: { lineStyle: { color: 'rgba(120,160,255,.16)' } },
+          axisTick: { show: false },
+          axisLabel: { color: COLOR.dim, fontSize: 9, fontFamily: FONT, interval: 9 },
+          splitLine: { show: false }
+        },
+        {
+          type: 'category', data: LEADK.times, gridIndex: 1, boundaryGap: true,
+          axisLine: { lineStyle: { color: 'rgba(120,160,255,.12)' } },
+          axisTick: { show: false }, axisLabel: { show: false }, splitLine: { show: false }
+        }
+      ],
+      yAxis: [
+        {
+          scale: true, gridIndex: 0, position: 'left',
+          axisLine: { show: false }, axisTick: { show: false },
+          axisLabel: { color: COLOR.dim, fontSize: 9, fontFamily: FONT, margin: 6 },
+          splitLine: { lineStyle: { color: 'rgba(120,160,255,.07)', type: 'dashed' } }
+        },
+        {
+          scale: true, gridIndex: 1, position: 'left', splitNumber: 2,
+          axisLine: { show: false }, axisTick: { show: false },
+          axisLabel: { show: false }, splitLine: { show: false }
+        }
+      ],
+      series: [
+        {
+          name: 'K线', type: 'candlestick', data: LEADK.candle, barMaxWidth: 9,
+          itemStyle: {
+            color: COLOR.up, color0: 'rgba(31,214,162,.85)',
+            borderColor: COLOR.up, borderColor0: COLOR.down, borderWidth: 1
+          }
+        },
+        {
+          name: 'MA5', type: 'line', data: ma5, smooth: true, symbol: 'none',
+          lineStyle: { width: 1.2, color: 'rgba(255,214,10,.9)' }, z: 3
+        },
+        {
+          name: 'MA10', type: 'line', data: ma10, smooth: true, symbol: 'none',
+          lineStyle: { width: 1.2, color: 'rgba(199,125,255,.85)' }, z: 3
+        },
+        {
+          name: '成交量', type: 'bar', data: volData, xAxisIndex: 1, yAxisIndex: 1,
+          barMaxWidth: 9
+        }
+      ]
+    }, true);
+
+    updateLeadHead();
+  }
+
+  function stepLeadK() {
+    if (modalOpenKey !== 'm-leadk') return;
+    var cd = LEADK.candle, n = cd.length;
+    if (!n) return;
+
+    if (Math.random() < 0.7) {
+      var last = cd[n - 1];
+      var close = clamp(last[1] + rnd(-0.9, 1.0), last[1] * 0.985, last[1] * 1.025);
+      last[1] = +close.toFixed(2);
+      if (last[1] > last[3]) last[3] = last[1];
+      if (last[1] < last[2]) last[2] = last[1];
+      LEADK.vol[n - 1] = Math.round(LEADK.vol[n - 1] + rnd(120, 640));
+    } else {
+      var t = new Date();
+      var o = cd[n - 1][1];
+      var cl = +clamp(o + rnd(-0.85, 0.9), o * 0.985, o * 1.025).toFixed(2);
+      LEADK.times.push(pad2(t.getHours()) + ':' + pad2(t.getMinutes()));
+      cd.push([o, cl, Math.min(o, cl), Math.max(o, cl)]);
+      LEADK.vol.push(Math.round(rnd(1500, 6000)));
+      if (cd.length > 84) {
+        LEADK.times.shift();
+        cd.shift();
+        LEADK.vol.shift();
+      }
+    }
+    renderLeadK(false);
+  }
+
+  function openLeadKline(code) {
+    var item = leadItem(code);
+    LEADK.code = item.code;
+    LEADK.name = item.stk;
+    LEADK.lb = item.lb;
+    LEADK.price = item.price;
+    seedLeadKline(item);
+    openModal('m-leadk');
+    renderLkTabs();
+    renderLeadK(false);
+  }
+
+  function initLeadK() {
+    seedLeadKline(leadItem(LEADK.code));
+    renderLkTabs();
+    renderLeadK(true);
+    setInterval(stepLeadK, 1500);
+  }
+
   /* ================= 开场动画 ================= */
   function initBoot() {
     var boot = document.getElementById('boot');
@@ -1779,6 +2122,10 @@
     initAiForm();
     initMonitor();
     initPopup();
+    initModals();
+    initLeadK();
+    syncTiles();
+    setInterval(syncTiles, 1200);
 
     setInterval(liveRadar, 7000);
     setInterval(liveTrend, 22000);

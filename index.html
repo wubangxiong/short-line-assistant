@@ -150,8 +150,9 @@ a{color:inherit}
 }
 .chart{width:100%}
 
-/* ---------- 情绪三栏 ---------- */
-.mood-grid{display:grid;grid-template-columns:352px minmax(0,1fr) minmax(0,1.12fr);gap:14px;margin-bottom:14px}
+/* ---------- 单版面栅格 ---------- */
+.desk-grid{display:grid;grid-template-columns:minmax(0,1.26fr) minmax(0,1.12fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.desk-grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.14fr) minmax(0,1fr);gap:14px}
 .mood-main{display:flex;align-items:center;gap:20px;padding:4px 2px 2px}
 .thermo{position:relative;width:52px;height:212px;flex:none}
 .thermo-tube{
@@ -190,9 +191,22 @@ a{color:inherit}
 .mood-metrics b{display:block;font-family:var(--num);font-size:14px;font-weight:700;color:var(--text)}
 .mood-metrics span{display:block;font-size:9px;color:var(--dim);letter-spacing:.5px;margin-top:1px}
 
-/* ---------- 主区 ---------- */
-.main-grid{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
-.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+/* ---------- 迷你磁贴（点击弹出详情） ---------- */
+.mini-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+.tile{
+  display:flex;flex-direction:column;gap:2px;text-align:left;padding:10px 11px 9px;border-radius:13px;
+  background:var(--panel);border:1px solid var(--line);
+  transition:border-color .25s,transform .25s,box-shadow .25s;
+}
+.tile:hover{border-color:rgba(74,123,255,.42);transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.34)}
+.tile-top{display:flex;align-items:center;gap:5px;min-width:0}
+.tile-top .c-ico{width:17px;height:17px;font-size:9px;border-radius:5px}
+.tile-name{font-size:9.5px;color:var(--text2);letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile-more{margin-left:auto;font-size:8.5px;color:var(--dim);white-space:nowrap}
+.tile-val{font-family:var(--num);font-size:18px;font-weight:800;line-height:1.15;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile-sub{font-size:8.5px;color:var(--dim);letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile-bar{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:3px}
+.tile-bar i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .8s cubic-bezier(.2,.8,.2,1),background .6s}
 
 /* 连板梯队 */
 .ladder-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
@@ -218,10 +232,12 @@ a{color:inherit}
 .badge{padding:2px 7px;border-radius:6px;font-size:9.5px;font-weight:700;letter-spacing:.4px}
 .badge.lb{color:#fff;background:linear-gradient(100deg,#ff3b5c,#ff8a3d)}
 .badge.seal{color:var(--gold);background:rgba(255,214,10,.1);border:1px solid rgba(255,214,10,.28)}
-.lead-rows{display:flex;flex-direction:column}
+.lead-rows{display:flex;flex-direction:column;max-height:206px;overflow-y:auto}
+.lead-rows::-webkit-scrollbar{width:4px}
+.lead-rows::-webkit-scrollbar-thumb{background:rgba(74,123,255,.28);border-radius:3px}
 .lead-row{
-  display:grid;grid-template-columns:22px 78px minmax(0,1fr) 56px 56px;align-items:center;gap:8px;
-  padding:8px 4px;border-bottom:1px dashed rgba(120,160,255,.1);font-size:11px;
+  display:grid;grid-template-columns:22px 74px minmax(0,1fr) 52px 54px;align-items:center;gap:8px;
+  padding:6.5px 4px;border-bottom:1px dashed rgba(120,160,255,.1);font-size:11px;cursor:pointer;
 }
 .lead-row:last-child{border-bottom:none}
 .lead-row .rk{font-family:var(--num);font-size:10.5px;color:var(--dim);text-align:center}
@@ -240,7 +256,7 @@ a{color:inherit}
 .sp-tab:hover{color:var(--text);border-color:rgba(74,123,255,.3)}
 .sp-tab.on{color:#fff;background:linear-gradient(100deg,rgba(74,123,255,.85),rgba(138,43,255,.8));border-color:transparent;box-shadow:0 4px 14px rgba(74,123,255,.3)}
 .sp-list{
-  height:326px;overflow-y:auto;overscroll-behavior:contain;
+  height:226px;overflow-y:auto;overscroll-behavior:contain;
   display:flex;flex-direction:column;gap:6px;padding-right:4px;
   -webkit-mask-image:linear-gradient(180deg,#000 88%,transparent);
   mask-image:linear-gradient(180deg,#000 88%,transparent);
@@ -279,9 +295,17 @@ a{color:inherit}
 .sec-val{text-align:right;font-family:var(--num);font-size:10.5px}
 
 /* ---------- AI 实验室 ---------- */
-.ai-card{margin-bottom:14px}
-.ai-grid{display:grid;grid-template-columns:296px minmax(0,1fr);gap:20px}
-.ai-form{display:flex;flex-direction:column;gap:9px;padding-right:18px;border-right:1px solid rgba(120,160,255,.1)}
+.ai2{display:flex;flex-direction:column;gap:9px}
+.ai2 .chips{gap:5px}
+.ai2 .chip{padding:4px 9px;font-size:10.5px}
+.ai2 .sliders{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.ai2 .sliders .f-label{font-size:9px}
+.ai2 .sliders .f-label b{font-size:10px}
+.ai2 .sliders input[type=range]{height:3px}
+.ai2-act{display:flex;align-items:center;gap:8px}
+.ai2-act .switch-row{flex:1;min-width:0;font-size:9.5px;line-height:1.4;margin-top:0}
+.ai2-act .ai-btn{margin-top:0;height:34px;padding:0 12px;font-size:10.5px;letter-spacing:.6px;flex:none;white-space:nowrap}
+.ai-out{min-width:0}
 .f-label{font-size:10px;letter-spacing:1px;color:var(--text2);display:flex;justify-content:space-between;align-items:center}
 .f-label b{font-family:var(--num);color:var(--text);font-size:11px;font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -319,21 +343,21 @@ input[type=range]::-webkit-slider-thumb{
 .ai-hint{font-size:9px;line-height:1.7;color:var(--dim);letter-spacing:.2px}
 .ai-out{min-width:0}
 .ai-log{
-  min-height:112px;max-height:150px;overflow-y:auto;padding:10px 12px;border-radius:11px;
+  min-height:0;height:54px;max-height:54px;overflow-y:auto;padding:7px 9px;border-radius:9px;
   background:rgba(3,7,18,.6);border:1px solid rgba(74,123,255,.16);
-  font-family:var(--num),"PingFang SC",monospace;font-size:10.5px;line-height:1.85;color:var(--text2);
+  font-family:var(--num),"PingFang SC",monospace;font-size:9.5px;line-height:1.7;color:var(--text2);
 }
 .ai-log::-webkit-scrollbar{width:4px}
 .ai-log::-webkit-scrollbar-thumb{background:rgba(74,123,255,.3);border-radius:3px}
 .ai-line{white-space:pre-wrap;word-break:break-all}
 .ai-line.rule{color:var(--gold)}
 .ai-line.done{color:var(--down)}
-.metric-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:10px 0 8px}
-.metric{background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.05);border-radius:10px;padding:7px 9px;opacity:.45;transition:opacity .4s}
+.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0}
+.metric{background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.05);border-radius:9px;padding:5px 8px;opacity:.45;transition:opacity .4s}
 .metric.on{opacity:1;animation:pop .5s ease both}
 @keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
-.metric b{display:block;font-family:var(--num);font-size:15px;font-weight:700;letter-spacing:.2px}
-.metric span{display:block;font-size:8.5px;color:var(--dim);letter-spacing:.4px;margin-top:1px;white-space:nowrap}
+.metric b{display:block;font-family:var(--num);font-size:12.5px;font-weight:700;letter-spacing:.2px}
+.metric span{display:block;font-size:8px;color:var(--dim);letter-spacing:.4px;margin-top:1px;white-space:nowrap}
 .eq-wrap{position:relative}
 .chart-empty{
   position:absolute;inset:0;display:grid;place-items:center;z-index:2;pointer-events:none;
@@ -441,8 +465,7 @@ input[type=range]::-webkit-slider-thumb{
 .tk-sep{color:rgba(120,160,255,.3)}
 
 /* ---------- 实时 K 线 ---------- */
-.kline-card{margin-bottom:14px}
-.kline-grid{display:grid;grid-template-columns:minmax(0,1fr) 322px;gap:16px}
+.kline-grid{display:block}
 .kline-live{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .kl-price{font-size:20px;font-weight:800;letter-spacing:.4px;transition:color .35s}
 .kl-pct{padding:1px 7px;border-radius:6px;font-size:10.5px;font-weight:700;font-family:var(--num);transition:background .3s,color .3s}
@@ -452,10 +475,10 @@ input[type=range]::-webkit-slider-thumb{
 .kl-flash{animation:klFlash .45s ease}
 @keyframes klFlash{0%{opacity:.35}100%{opacity:1}}
 
-.ai-feed-wrap{display:flex;flex-direction:column;min-width:0;padding-left:16px;border-left:1px solid rgba(120,160,255,.1)}
-.af-head{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--text);letter-spacing:.6px;margin-bottom:10px;white-space:nowrap}
+.ai-feed-wrap{display:flex;flex-direction:column;min-width:0;margin-top:9px;padding-top:9px;border-top:1px solid rgba(120,160,255,.1)}
+.af-head{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--text);letter-spacing:.6px;margin-bottom:7px;white-space:nowrap}
 .af-sub{margin-left:auto;font-size:8px;letter-spacing:1.6px;color:var(--dim)}
-.ai-feed{flex:1;display:flex;flex-direction:column;gap:7px;height:252px;overflow:hidden}
+.ai-feed{flex:1;display:flex;flex-direction:column;gap:6px;height:148px;overflow:hidden}
 .af-item{
   padding:8px 10px;border-radius:9px;font-size:10.5px;line-height:1.62;color:var(--text2);
   background:rgba(74,123,255,.055);border:1px solid rgba(74,123,255,.14);
@@ -469,7 +492,44 @@ input[type=range]::-webkit-slider-thumb{
 .af-item.hot{background:linear-gradient(120deg,rgba(255,59,92,.1),rgba(255,214,10,.05));border-color:rgba(255,110,90,.24);border-left-color:var(--up)}
 
 /* ---------- 分时区块 ---------- */
-.pulse-grid{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+/* ---------- 弹窗层 ---------- */
+.modal-mask{
+  position:fixed;inset:0;z-index:150;display:grid;place-items:center;padding:22px;
+  background:rgba(4,8,20,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;
+}
+.modal-mask.on{opacity:1;visibility:visible}
+.modal-box{
+  position:relative;width:min(980px,100%);max-height:88vh;overflow-y:auto;padding:17px 19px 19px;border-radius:20px;
+  background:linear-gradient(160deg,rgba(14,21,44,.99),rgba(7,11,24,.99));
+  border:1px solid rgba(74,123,255,.32);
+  box-shadow:0 30px 70px rgba(0,0,0,.72),0 0 34px rgba(74,123,255,.14);
+  transform:translateY(16px) scale(.97);transition:transform .38s cubic-bezier(.2,.9,.3,1.14);
+}
+.modal-mask.on .modal-box{transform:none}
+.modal-box::-webkit-scrollbar{width:5px}
+.modal-box::-webkit-scrollbar-thumb{background:rgba(74,123,255,.32);border-radius:3px}
+.modal-x{
+  position:absolute;top:12px;right:12px;z-index:3;width:26px;height:26px;border-radius:8px;
+  display:grid;place-items:center;font-size:16px;line-height:1;color:var(--dim);
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+}
+.modal-x:hover{color:var(--text);border-color:rgba(74,123,255,.35)}
+.modal-head{display:flex;align-items:center;gap:9px;margin:0 34px 13px 0;min-height:26px}
+.modal-head .c-title{font-size:14px}
+.modal-note{margin-top:10px;font-size:9px;line-height:1.75;color:var(--dim);letter-spacing:.2px}
+body.modal-open{overflow:hidden}
+/* 龙头 K 线演练 */
+.lk-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:11px}
+.lk-tab{padding:4px 10px;border-radius:999px;font-size:10px;color:var(--text2);background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);transition:.22s}
+.lk-tab:hover{color:var(--text);border-color:rgba(255,59,92,.32)}
+.lk-tab.on{color:#fff;background:linear-gradient(100deg,rgba(255,59,92,.82),rgba(255,138,61,.76));border-color:transparent;box-shadow:0 4px 14px rgba(255,59,92,.28)}
+.lk-hero{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+.lk-name{font-size:16px;font-weight:800;letter-spacing:.5px}
+.lk-code{font-family:var(--num);font-size:10px;color:var(--dim)}
+.lk-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:11px}
+.mini-btn{padding:4px 9px;border-radius:7px;font-size:9.5px;font-weight:700;letter-spacing:.3px;color:var(--cyan);background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.32);transition:.22s}
+.mini-btn:hover{background:rgba(0,229,255,.2);box-shadow:0 0 14px rgba(0,229,255,.22)}
 .sh-price{font-size:16px;font-weight:800;letter-spacing:.3px;transition:color .3s}
 .sh-pct{padding:1px 6px;border-radius:6px;font-size:10px;font-weight:700;font-family:var(--num);transition:background .3s,color .3s}
 .sh-pct.up{color:var(--up);background:rgba(255,59,92,.13)}
@@ -507,7 +567,7 @@ input[type=range]::-webkit-slider-thumb{
 .dot.gold{background:var(--gold);box-shadow:0 0 8px var(--gold)}
 
 /* ---------- AI 监控 ---------- */
-.mon-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.mon-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .mon-btn{
   padding:8px 15px;border-radius:10px;font-size:11.5px;font-weight:700;color:#fff;
   background:linear-gradient(100deg,#4a7bff,#8a2bff);
@@ -521,7 +581,7 @@ input[type=range]::-webkit-slider-thumb{
 .mon-stat{font-size:9.5px;color:var(--dim);letter-spacing:.4px;white-space:nowrap}
 .mon-stat b{font-size:12px;margin-left:3px}
 .mon-hint{margin-left:auto;font-size:8.5px;letter-spacing:1.2px;color:var(--dim);white-space:nowrap}
-.mon-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mon-grid{display:grid;grid-template-columns:1fr;gap:9px}
 .mon-block{
   min-width:0;position:relative;overflow:hidden;padding:10px 12px;border-radius:12px;
   border:1px solid rgba(74,123,255,.1);background:rgba(8,14,30,.5);
@@ -534,7 +594,7 @@ input[type=range]::-webkit-slider-thumb{
 @keyframes scanSweep{0%{transform:translateY(0);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateY(238px);opacity:0}}
 .mon-sub{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;letter-spacing:.6px;margin-bottom:9px}
 .mon-sub span{margin-left:auto;font-size:7.5px;letter-spacing:1.6px;color:var(--dim)}
-.sig-list{height:220px;overflow:hidden;display:flex;flex-direction:column;gap:6px}
+.sig-list{height:198px;overflow:hidden;display:flex;flex-direction:column;gap:5px}
 .sig-item{
   display:grid;grid-template-columns:52px 34px minmax(0,1fr) 42px;align-items:center;gap:7px;
   padding:6px 8px;border-radius:8px;font-size:10px;
@@ -552,7 +612,7 @@ input[type=range]::-webkit-slider-thumb{
 .sig-conf{height:3px;border-radius:2px;background:rgba(120,160,255,.14);overflow:hidden}
 .sig-conf i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--purple));animation:confIn .8s ease both}
 @keyframes confIn{from{width:0}}
-.mon-read{height:220px;overflow:hidden;display:flex;flex-direction:column;gap:3px;font-size:10px;line-height:1.72;color:var(--text2)}
+.mon-read{height:104px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;font-size:9.5px;line-height:1.7;color:var(--text2)}
 .mon-read b{color:var(--text)}
 .mr-line{animation:mrIn .34s ease both}
 @keyframes mrIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -592,28 +652,30 @@ input[type=range]::-webkit-slider-thumb{
 @keyframes bootPop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
 
 /* ---------- 响应式 ---------- */
-@media (max-width:1180px){
-  .mood-grid{grid-template-columns:330px minmax(0,1fr)}
-  .trend-card{grid-column:1/-1}
-  .metric-grid{grid-template-columns:repeat(3,1fr)}
-  .kline-grid{grid-template-columns:1fr}
-  .ai-feed-wrap{padding-left:0;border-left:none;border-top:1px solid rgba(120,160,255,.1);padding-top:12px}
-  .ai-feed{height:150px}
+@media (max-width:1240px){
+  .desk-grid,.desk-grid2{gap:11px}
+  .mini-tiles{gap:8px}
+  .card{padding-left:14px;padding-right:14px}
+}
+@media (max-width:1100px){
+  .desk-grid{grid-template-columns:minmax(0,1.06fr) minmax(0,1fr)}
+  .mon-card{grid-column:1/-1}
+  .desk-grid2{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}
+  .mini-tiles{grid-column:1/-1;grid-template-columns:repeat(4,1fr)}
 }
 @media (max-width:980px){
   .wrap{padding:0 16px 44px}
   .top{margin:0 -16px;padding-left:18px;padding-right:18px}
   .brand p{display:none}
   .idx-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .main-grid{grid-template-columns:1fr}
-  .ai-grid{grid-template-columns:1fr;gap:14px}
-  .ai-form{padding-right:0;border-right:none;border-bottom:1px solid rgba(120,160,255,.1);padding-bottom:14px}
-  .sp-list{height:280px}
-  .pulse-grid,.mon-grid{grid-template-columns:1fr}
-  .mon-hint{display:none}
+  .desk-grid,.desk-grid2{grid-template-columns:1fr}
+  .mon-card,.mini-tiles{grid-column:auto}
+  .mini-tiles{grid-template-columns:repeat(2,1fr)}
+  .sp-list{height:250px}
+  .modal-mask{padding:14px}
+  .modal-box{max-height:90vh;border-radius:16px}
 }
 @media (max-width:680px){
-  .mood-grid{grid-template-columns:1fr}
   .idx-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .idx-strip .idx-card:last-child{grid-column:1/-1}
   .idx-val{font-size:20px}
@@ -623,19 +685,26 @@ input[type=range]::-webkit-slider-thumb{
   .brand h1 em{display:none}
   .mood-val{font-size:46px}
   .ladder-stats{grid-template-columns:repeat(2,1fr)}
-  .metric-grid{grid-template-columns:repeat(3,1fr)}
   .c-sub{display:none}
-  .lead-row{grid-template-columns:20px 66px minmax(0,1fr) 46px 48px;gap:6px;font-size:10.5px}
+  .lead-row{grid-template-columns:20px 62px minmax(0,1fr) 44px 46px;gap:5px;font-size:10.5px}
   .qq-pop{width:100%;padding:14px}
   .wxfloat{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:9px 13px;font-size:11px}
   .lsp-row{grid-template-columns:15px minmax(0,1fr) 40px 52px;gap:6px}
   .lsp-line{display:none}
-  .mon-bar{gap:8px}
-  .mon-btn{flex:1 1 auto;padding:8px 10px;font-size:11px;white-space:nowrap}
+  .mon-bar{gap:6px}
+  .mon-btn{flex:1 1 auto;padding:8px 9px;font-size:11px;white-space:nowrap}
   .mon-stat{font-size:9px}
-  .sig-item{grid-template-columns:46px 32px minmax(0,1fr);gap:6px}
+  .sig-item{grid-template-columns:44px 30px minmax(0,1fr);gap:5px}
   .sig-conf{display:none}
-  .sig-list,.mon-read{height:190px}
+  .sig-list{height:184px}
+  .mon-read{height:96px}
+  .ai2-act{flex-wrap:wrap}
+  .ai2-act .ai-btn{width:100%}
+  .tile-val{font-size:16px}
+  .tile-name{font-size:9px}
+  .modal-head{margin-right:26px}
+  .lk-stats{grid-template-columns:1fr 1fr}
+  .lk-tab{padding:3px 8px;font-size:9.5px}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.001ms!important;transition-duration:.001ms!important}
@@ -678,208 +747,64 @@ input[type=range]::-webkit-slider-thumb{
 
   <section class="idx-strip" id="idxStrip" aria-label="指数行情"></section>
 
-  <section class="card kline-card" aria-label="实时K线">
-    <div class="c-head">
-      <span class="c-ico">▥</span>
-      <span class="c-title">实时盘口 K 线</span>
-      <span class="c-sub">LIVE 1-MIN CANDLE</span>
-      <span class="c-right kline-live">
-        <span class="kl-price num" id="klPrice">2286.42</span>
-        <span class="kl-pct num" id="klPct">+1.86%</span>
-        <span class="kl-tag" id="klTag">创业板指 · 分时主图</span>
-      </span>
-    </div>
-    <div class="kline-grid">
-      <div class="chart" id="kChart" style="height:302px"></div>
-      <div class="ai-feed-wrap">
-        <div class="af-head"><i class="dot"></i>AI 实时解读<span class="af-sub">AI INSIGHT STREAM</span></div>
-        <div class="ai-feed" id="aiFeed" aria-live="polite"></div>
-      </div>
-    </div>
-  </section>
+  <section class="desk-grid">
 
-  <section class="pulse-grid">
-    <div class="card sh-card">
+    <div class="card kline-card" aria-label="实时K线">
       <div class="c-head">
-        <span class="c-ico">〽</span>
-        <span class="c-title">上证指数 · 分时走势</span>
-        <span class="c-sub">SSE INTRADAY</span>
-        <span class="c-right">
-          <span class="sh-price num" id="shPrice">3426.18</span>
-          <span class="sh-pct up" id="shPct">+0.86%</span>
+        <span class="c-ico">▥</span>
+        <span class="c-title">实时盘口 K 线</span>
+        <span class="c-sub">LIVE CANDLE</span>
+        <span class="c-right kline-live">
+          <span class="kl-price num" id="klPrice">2286.42</span>
+          <span class="kl-pct num" id="klPct">+1.86%</span>
+          <span class="kl-tag" id="klTag">创业板指</span>
         </span>
       </div>
-      <div class="chart" id="shChart" style="height:214px"></div>
+      <div class="kline-grid">
+        <div class="chart" id="kChart" style="height:228px"></div>
+        <div class="ai-feed-wrap">
+          <div class="af-head"><i class="dot"></i>AI 实时解读<span class="af-sub">INSIGHT STREAM</span></div>
+          <div class="ai-feed" id="aiFeed" aria-live="polite"></div>
+        </div>
+      </div>
     </div>
 
-    <div class="card lsp-card">
+    <div class="card ai-card" aria-label="AI策略回测">
       <div class="c-head">
-        <span class="c-ico">♛</span>
-        <span class="c-title">龙头卡位 · 分时排列</span>
-        <span class="c-sub">DRAGON INTRADAY</span>
-        <span class="c-right"><i class="dot"></i>实时重排</span>
+        <span class="c-ico">✧</span>
+        <span class="c-title">AI 策略生成 · 回测实验室</span>
+        <span class="c-sub">STRATEGY LAB</span>
+        <span class="c-right" id="aiState">待生成</span>
       </div>
-      <div class="lsp-list" id="lspList"></div>
-    </div>
-  </section>
-
-  <section class="mood-grid">
-    <div class="card mood-card">
-      <div class="c-head">
-        <span class="c-ico">🌡</span>
-        <span class="c-title">市场情绪温度</span>
-        <span class="c-sub">MARKET MOOD</span>
-        <span class="c-right" id="moodDelta">较昨日 +0.0</span>
-      </div>
-      <div class="mood-main">
-        <div class="thermo" aria-hidden="true">
-          <div class="thermo-tube"><div class="thermo-fill" id="thermoFill" style="--v:70%"></div></div>
-          <div class="thermo-bulb" id="thermoBulb"></div>
-        </div>
-        <div class="mood-side">
-          <div class="mood-zone" id="moodZone">亢奋</div>
-          <div class="mood-val num"><span id="moodInt">71</span><i id="moodDec">.4</i></div>
-          <p class="mood-desc" id="moodDesc">做多意愿强，龙头溢价明显，注意高位分歧。</p>
-          <div class="mood-metrics">
-            <div><b id="mZt">68</b><span>涨停家数</span></div>
-            <div><b id="mHeight">5</b><span>连板高度</span></div>
-            <div><b id="mSeal">78%</b><span>封板率</span></div>
-            <div><b id="mProfit">+2.3%</b><span>赚钱效应</span></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card radar-card">
-      <div class="c-head">
-        <span class="c-ico">◈</span>
-        <span class="c-title">情绪六维雷达</span>
-        <span class="c-sub">MOOD RADAR</span>
-        <span class="c-right"><span class="tag">今日 vs 5日均</span></span>
-      </div>
-      <div class="chart" id="radarChart" style="height:238px"></div>
-    </div>
-
-    <div class="card trend-card">
-      <div class="c-head">
-        <span class="c-ico">⌁</span>
-        <span class="c-title">温度历史曲线</span>
-        <span class="c-sub">30 TRADING DAYS</span>
-        <span class="c-right"><span class="dim">过热 80 / 温和 40</span></span>
-      </div>
-      <div class="chart" id="trendChart" style="height:238px"></div>
-    </div>
-  </section>
-
-  <section class="main-grid">
-    <div class="col">
-      <div class="card ladder-card">
-        <div class="c-head">
-          <span class="c-ico">▤</span>
-          <span class="c-title">连板梯队</span>
-          <span class="c-sub">LIMIT-UP LADDER</span>
-          <span class="c-right" id="ladderTip"><i class="dot"></i>梯队健康</span>
-        </div>
-        <div class="chart" id="ladderChart" style="height:186px"></div>
-        <div class="ladder-stats">
-          <div class="stat-box"><b class="c-gold num">78%</b><span>封板率</span></div>
-          <div class="stat-box"><b class="c-down num">12%</b><span>炸板率</span></div>
-          <div class="stat-box"><b class="c-up num">+2.36%</b><span>昨日涨停今日</span></div>
-          <div class="stat-box"><b class="num">23</b><span>连板家数</span></div>
-        </div>
-      </div>
-
-      <div class="card money-card">
-        <div class="c-head">
-          <span class="c-ico">⇅</span>
-          <span class="c-title">市场资金变动</span>
-          <span class="c-sub">CAPITAL FLOW</span>
-          <span class="c-right" id="moneyTotal">主力净流入 <b class="c-up num">+148.6 亿</b></span>
-        </div>
-        <div class="chart" id="moneyChart" style="height:196px"></div>
-        <div class="sec-list" id="secList"></div>
-      </div>
-    </div>
-
-    <div class="col">
-      <div class="card leader-card">
-        <div class="c-head">
-          <span class="c-ico">♛</span>
-          <span class="c-title">龙头卡位</span>
-          <span class="c-sub">DRAGON HEAD</span>
-          <span class="c-right"><span class="tag">模拟盘口</span></span>
-        </div>
-        <div class="lead-hero">
-          <span class="lead-rank">空间板</span>
-          <span class="lead-name">中际旭创</span>
-          <span class="lead-code">300308</span>
-          <span class="lead-meta">
-            <span class="badge lb">5 连板</span>
-            <span class="c-up num" style="font-weight:700">+10.00%</span>
-            <span class="dim">封单 12.6 亿</span>
-          </span>
-        </div>
-        <div class="lead-rows" id="leadRows"></div>
-      </div>
-
-      <div class="card sprite-card">
-        <div class="c-head">
-          <span class="c-ico">✦</span>
-          <span class="c-title">短线精灵</span>
-          <span class="c-sub">LIVE SPRITE</span>
-          <span class="c-right"><i class="dot"></i>实时播报</span>
-        </div>
-        <div class="sp-tabs" id="spTabs">
-          <button class="sp-tab on" data-k="all">全部</button>
-          <button class="sp-tab" data-k="zt">涨停</button>
-          <button class="sp-tab" data-k="zb">炸板</button>
-          <button class="sp-tab" data-k="dd">大单</button>
-          <button class="sp-tab" data-k="yd">异动</button>
-          <button class="sp-tab" data-k="lt">龙头</button>
-        </div>
-        <div class="sp-list" id="spList" aria-live="polite"></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="card ai-card">
-    <div class="c-head">
-      <span class="c-ico">✧</span>
-      <span class="c-title">AI 策略生成 · 回测实验室</span>
-      <span class="c-sub">AI STRATEGY LAB</span>
-      <span class="c-right" id="aiState">待生成</span>
-    </div>
-    <div class="ai-grid">
-      <div class="ai-form">
-        <div class="f-label">策略风格</div>
+      <div class="ai2">
         <div class="chips" id="styleChips">
           <button class="chip on" data-k="打板接力">打板接力</button>
           <button class="chip" data-k="龙头低吸">龙头低吸</button>
           <button class="chip" data-k="首板卡位">首板卡位</button>
           <button class="chip" data-k="情绪反包">情绪反包</button>
         </div>
-        <div class="f-row">
-          <div class="f-label">持股周期 <b id="holdVal">2 天</b></div>
-          <input type="range" id="holdRange" min="1" max="5" step="1" value="2" aria-label="持股周期">
+        <div class="sliders">
+          <div class="f-row">
+            <div class="f-label">持股 <b id="holdVal">2 天</b></div>
+            <input type="range" id="holdRange" min="1" max="5" step="1" value="2" aria-label="持股周期">
+          </div>
+          <div class="f-row">
+            <div class="f-label">仓位 <b id="posVal">20%</b></div>
+            <input type="range" id="posRange" min="10" max="40" step="5" value="20" aria-label="单票仓位">
+          </div>
+          <div class="f-row">
+            <div class="f-label">止损 <b id="stopVal">5%</b></div>
+            <input type="range" id="stopRange" min="3" max="10" step="1" value="5" aria-label="止损幅度">
+          </div>
         </div>
-        <div class="f-row">
-          <div class="f-label">单票仓位 <b id="posVal">20%</b></div>
-          <input type="range" id="posRange" min="10" max="40" step="5" value="20" aria-label="单票仓位">
+        <div class="ai2-act">
+          <label class="switch-row">
+            <span>温度 &lt; 40 空仓</span>
+            <input type="checkbox" id="filterSw" checked>
+            <span class="switch" aria-hidden="true"></span>
+          </label>
+          <button class="ai-btn" id="aiRun">AI 生成并回测 →</button>
         </div>
-        <div class="f-row">
-          <div class="f-label">止损幅度 <b id="stopVal">5%</b></div>
-          <input type="range" id="stopRange" min="3" max="10" step="1" value="5" aria-label="止损幅度">
-        </div>
-        <label class="switch-row">
-          <span>情绪温度过滤（&lt; 40 空仓）</span>
-          <input type="checkbox" id="filterSw" checked>
-          <span class="switch" aria-hidden="true"></span>
-        </label>
-        <button class="ai-btn" id="aiRun">AI 生成策略并回测 →</button>
-        <div class="ai-hint">AI 将结合情绪温度、连板梯队与主力资金，输出可执行的短线规则，并在近 120 个交易日上回测。</div>
-      </div>
-      <div class="ai-out">
-        <div class="ai-log" id="aiLog"><span class="dim">点击左侧「AI 生成策略并回测」，AI 会读取当前市场情绪，生成交易规则并输出净值与回撤曲线。</span></div>
         <div class="metric-grid" id="metricGrid">
           <div class="metric"><b class="num">--</b><span>年化收益</span></div>
           <div class="metric"><b class="num">--</b><span>累计收益</span></div>
@@ -889,39 +814,260 @@ input[type=range]::-webkit-slider-thumb{
           <div class="metric"><b class="num">--</b><span>夏普比率</span></div>
         </div>
         <div class="eq-wrap">
-          <div class="chart" id="equityChart" style="height:228px"></div>
+          <div class="chart" id="equityChart" style="height:146px"></div>
           <div class="chart-empty" id="eqEmpty">WAITING FOR BACKTEST</div>
+        </div>
+        <div class="ai-log" id="aiLog"><span class="dim">点击右上按钮：AI 读取情绪面板 → 生成规则 → 近 120 日回测并输出净值曲线。</span></div>
+      </div>
+    </div>
+
+    <div class="card mon-card" aria-label="AI盘中监控">
+      <div class="c-head">
+        <span class="c-ico">◎</span>
+        <span class="c-title">AI 盘中监控 · 信号台</span>
+        <span class="c-sub">AI MONITOR</span>
+        <span class="c-right"><i class="dot" id="monDot"></i><span id="monState">监控中</span></span>
+      </div>
+      <div class="mon-bar">
+        <button class="mon-btn" id="aiRead">⚡ AI 一键解读</button>
+        <button class="mon-btn ghost" id="monToggle">暂停</button>
+        <span class="mon-stat">信号 <b class="num" id="sigCount">0</b></span>
+        <span class="mon-stat">置信 <b class="num c-gold" id="sigHit">--</b></span>
+        <span class="mon-stat">胜率 <b class="num c-up" id="sigPnl">--</b></span>
+      </div>
+      <div class="mon-grid">
+        <div class="mon-block">
+          <div class="mon-sub"><i class="dot"></i>实时信号流<span>LIVE SIGNALS</span></div>
+          <div class="sig-list" id="sigList" aria-live="polite"></div>
+        </div>
+        <div class="mon-block">
+          <div class="mon-sub"><i class="dot gold"></i>AI 一键解读<span>AI BRIEFING</span></div>
+          <div class="mon-read" id="monRead"><span class="dim">点击「AI 一键解读」，结合情绪温度、连板梯队、主力资金与龙头分时，给出可执行判断与回测信号。</span></div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="card mon-card">
-    <div class="c-head">
-      <span class="c-ico">◎</span>
-      <span class="c-title">AI 盘中监控 · 信号台</span>
-      <span class="c-sub">AI MONITOR</span>
-      <span class="c-right"><i class="dot" id="monDot"></i><span id="monState">监控运行中</span></span>
-    </div>
-    <div class="mon-bar">
-      <button class="mon-btn" id="aiRead">⚡ AI 一键解读</button>
-      <button class="mon-btn ghost" id="monToggle">暂停监控</button>
-      <span class="mon-stat">今日信号 <b class="num" id="sigCount">0</b></span>
-      <span class="mon-stat">置信均值 <b class="num c-gold" id="sigHit">--</b></span>
-      <span class="mon-stat">信号胜率 <b class="num c-up" id="sigPnl">--</b></span>
-      <span class="mon-hint" id="monHint">AI 正在扫描 5 大指数 · 8 只龙头 · 32 个板块</span>
-    </div>
-    <div class="mon-grid">
-      <div class="mon-block">
-        <div class="mon-sub"><i class="dot"></i>实时信号流<span>LIVE SIGNALS</span></div>
-        <div class="sig-list" id="sigList" aria-live="polite"></div>
+
+  <section class="desk-grid2">
+
+    <div class="card leader-card">
+      <div class="c-head">
+        <span class="c-ico">♛</span>
+        <span class="c-title">龙头卡位</span>
+        <span class="c-sub">DRAGON HEAD</span>
+        <span class="c-right"><button class="mini-btn" data-leadk="300308">K 线演练 ›</button></span>
       </div>
-      <div class="mon-block">
-        <div class="mon-sub"><i class="dot gold"></i>AI 一键解读<span>AI BRIEFING</span></div>
-        <div class="mon-read" id="monRead"><span class="dim">点击上方「AI 一键解读」，AI 会结合情绪温度、连板梯队、主力资金与龙头分时，给出当下可执行的判断与回测信号。</span></div>
+      <div class="lead-hero">
+        <span class="lead-rank">空间板</span>
+        <span class="lead-name">中际旭创</span>
+        <span class="lead-code">300308</span>
+        <span class="lead-meta">
+          <span class="badge lb">5 连板</span>
+          <span class="c-up num" style="font-weight:700">+10.00%</span>
+          <span class="dim">封单 12.6 亿</span>
+        </span>
       </div>
+      <div class="lead-rows" id="leadRows"></div>
+    </div>
+
+    <div class="card sprite-card">
+      <div class="c-head">
+        <span class="c-ico">✦</span>
+        <span class="c-title">短线精灵</span>
+        <span class="c-sub">LIVE SPRITE</span>
+        <span class="c-right"><i class="dot"></i>实时播报</span>
+      </div>
+      <div class="sp-tabs" id="spTabs">
+        <button class="sp-tab on" data-k="all">全部</button>
+        <button class="sp-tab" data-k="zt">涨停</button>
+        <button class="sp-tab" data-k="zb">炸板</button>
+        <button class="sp-tab" data-k="dd">大单</button>
+        <button class="sp-tab" data-k="yd">异动</button>
+        <button class="sp-tab" data-k="lt">龙头</button>
+      </div>
+      <div class="sp-list" id="spList" aria-live="polite"></div>
+    </div>
+
+    <div class="mini-tiles">
+      <button class="tile" data-modal="m-mood">
+        <span class="tile-top"><i class="c-ico">🌡</i><span class="tile-name">市场情绪温度</span><span class="tile-more">详情 ›</span></span>
+        <span class="tile-val num" id="tMood">71.4</span>
+        <span class="tile-sub" id="tMoodZone">亢奋 · 较昨日 +3.2</span>
+        <span class="tile-bar"><i id="tMoodBar" style="width:71%"></i></span>
+      </button>
+      <button class="tile" data-modal="m-radar">
+        <span class="tile-top"><i class="c-ico">◈</i><span class="tile-name">情绪六维雷达</span><span class="tile-more">详情 ›</span></span>
+        <span class="tile-val num" id="tRadar">均 77</span>
+        <span class="tile-sub">今日 vs 5 日均</span>
+      </button>
+      <button class="tile" data-modal="m-trend">
+        <span class="tile-top"><i class="c-ico">⌁</i><span class="tile-name">温度历史曲线</span><span class="tile-more">详情 ›</span></span>
+        <span class="tile-val num" id="tTrend">71.4</span>
+        <span class="tile-sub">近 30 个交易日</span>
+      </button>
+      <button class="tile" data-modal="m-ladder">
+        <span class="tile-top"><i class="c-ico">▤</i><span class="tile-name">连板梯队</span><span class="tile-more">详情 ›</span></span>
+        <span class="tile-val num" id="tLadder">33 家</span>
+        <span class="tile-sub">封板率 / 炸板率 / 晋级</span>
+      </button>
+      <button class="tile" data-modal="m-money">
+        <span class="tile-top"><i class="c-ico">⇅</i><span class="tile-name">市场资金变动</span><span class="tile-more">详情 ›</span></span>
+        <span class="tile-val num" id="tMoney">+149 亿</span>
+        <span class="tile-sub">主力净流入 · 板块排行</span>
+      </button>
+      <button class="tile" data-modal="m-sh">
+        <span class="tile-top"><i class="c-ico">〽</i><span class="tile-name">上证指数 · 分时</span><span class="tile-more">详情 ›</span></span>
+        <span class="tile-val num" id="tSh">3426.18</span>
+        <span class="tile-sub num" id="tShSub">+0.86%</span>
+      </button>
+      <button class="tile" data-modal="m-lsp">
+        <span class="tile-top"><i class="c-ico">♛</i><span class="tile-name">龙头分时排列</span><span class="tile-more">详情 ›</span></span>
+        <span class="tile-val" id="tLsp">中际旭创</span>
+        <span class="tile-sub">8 只龙头 · 实时重排</span>
+      </button>
+      <button class="tile" data-modal="m-leadk">
+        <span class="tile-top"><i class="c-ico">▥</i><span class="tile-name">龙头 K 线演练</span><span class="tile-more">详情 ›</span></span>
+        <span class="tile-val num" id="tLeadK">300308</span>
+        <span class="tile-sub" id="tLeadKSub">中际旭创 · 1 分钟 K</span>
+      </button>
     </div>
   </section>
+
+<div class="modal-mask" id="m-mood" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-label="市场情绪温度">
+    <button class="modal-x" type="button" aria-label="关闭">×</button>
+    <div class="modal-head">
+      <span class="c-ico">🌡</span><span class="c-title">市场情绪温度</span><span class="c-sub">MARKET MOOD</span>
+      <span class="c-right" id="moodDelta">较昨日 +0.0</span>
+    </div>
+    <div class="mood-main">
+      <div class="thermo" aria-hidden="true">
+        <div class="thermo-tube"><div class="thermo-fill" id="thermoFill" style="--v:70%"></div></div>
+        <div class="thermo-bulb" id="thermoBulb"></div>
+      </div>
+      <div class="mood-side">
+        <div class="mood-zone" id="moodZone">亢奋</div>
+        <div class="mood-val num"><span id="moodInt">71</span><i id="moodDec">.4</i></div>
+        <p class="mood-desc" id="moodDesc">做多意愿强，龙头溢价明显，注意高位分歧。</p>
+        <div class="mood-metrics">
+          <div><b id="mZt">68</b><span>涨停家数</span></div>
+          <div><b id="mHeight">5</b><span>连板高度</span></div>
+          <div><b id="mSeal">78%</b><span>封板率</span></div>
+          <div><b id="mProfit">+2.3%</b><span>赚钱效应</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-note">温度 = 涨停家数 + 连板高度 + 封板率 + 赚钱效应 + 资金强度 + 接力意愿 六维加权，每 8 秒刷新。刻度：≥85 沸点 / 70–85 亢奋 / 55–70 回暖 / 40–55 温和 / 25–40 偏冷 / ≤25 冰点。</div>
+  </div>
+</div>
+
+<div class="modal-mask" id="m-radar" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-label="情绪六维雷达">
+    <button class="modal-x" type="button" aria-label="关闭">×</button>
+    <div class="modal-head">
+      <span class="c-ico">◈</span><span class="c-title">情绪六维雷达</span><span class="c-sub">MOOD RADAR</span>
+      <span class="c-right"><span class="tag">今日 vs 5 日均</span></span>
+    </div>
+    <div class="chart" id="radarChart" style="height:340px"></div>
+    <div class="modal-note">六个维度：涨停数、连板高度、封板率、赚钱效应、资金强度、接力意愿。蓝色实线为今日，紫色虚线为 5 日均值；蓝色环整体外扩说明情绪处于扩张段。</div>
+  </div>
+</div>
+
+<div class="modal-mask" id="m-trend" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-label="温度历史曲线">
+    <button class="modal-x" type="button" aria-label="关闭">×</button>
+    <div class="modal-head">
+      <span class="c-ico">⌁</span><span class="c-title">温度历史曲线</span><span class="c-sub">30 TRADING DAYS</span>
+      <span class="c-right"><span class="dim">过热 80 / 温和 40</span></span>
+    </div>
+    <div class="chart" id="trendChart" style="height:330px"></div>
+    <div class="modal-note">近 30 个交易日情绪温度走势，80 以上为过热区、40 以下为低温区。温度连续 3 日站上 70 通常是主线扩散信号，连续跌破 40 需降低仓位。</div>
+  </div>
+</div>
+
+<div class="modal-mask" id="m-ladder" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-label="连板梯队">
+    <button class="modal-x" type="button" aria-label="关闭">×</button>
+    <div class="modal-head">
+      <span class="c-ico">▤</span><span class="c-title">连板梯队</span><span class="c-sub">LIMIT-UP LADDER</span>
+      <span class="c-right" id="ladderTip"><i class="dot"></i>梯队健康</span>
+    </div>
+    <div class="chart" id="ladderChart" style="height:250px"></div>
+    <div class="ladder-stats">
+      <div class="stat-box"><b class="c-gold num">78%</b><span>封板率</span></div>
+      <div class="stat-box"><b class="c-down num">12%</b><span>炸板率</span></div>
+      <div class="stat-box"><b class="c-up num">+2.36%</b><span>昨日涨停今日</span></div>
+      <div class="stat-box"><b class="num">23</b><span>连板家数</span></div>
+    </div>
+    <div class="modal-note">梯队越「上窄下宽」越健康：首板厚、空间板存在，说明接力资金仍在。若高位板数量骤减而首板堆积，往往对应主线退潮。</div>
+  </div>
+</div>
+
+<div class="modal-mask" id="m-money" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-label="市场资金变动">
+    <button class="modal-x" type="button" aria-label="关闭">×</button>
+    <div class="modal-head">
+      <span class="c-ico">⇅</span><span class="c-title">市场资金变动</span><span class="c-sub">CAPITAL FLOW</span>
+      <span class="c-right" id="moneyTotal">主力净流入 <b class="c-up num">+148.6 亿</b></span>
+    </div>
+    <div class="chart" id="moneyChart" style="height:250px"></div>
+    <div class="sec-list" id="secList"></div>
+    <div class="modal-note">柱状为每日主力净流入（红正绿负），折线为累计净流入。板块排行按当日主力净额排序，每 5 秒刷新一次。</div>
+  </div>
+</div>
+
+<div class="modal-mask" id="m-sh" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-label="上证指数分时">
+    <button class="modal-x" type="button" aria-label="关闭">×</button>
+    <div class="modal-head">
+      <span class="c-ico">〽</span><span class="c-title">上证指数 · 分时走势</span><span class="c-sub">SSE INTRADAY</span>
+      <span class="c-right">
+        <span class="sh-price num" id="shPrice">3426.18</span>
+        <span class="sh-pct up" id="shPct">+0.86%</span>
+      </span>
+    </div>
+    <div class="chart" id="shChart" style="height:320px"></div>
+    <div class="modal-note">2 秒滚动一次，虚线为昨收基准；线在基准上方即为红盘。分时结构比点位更重要：早盘冲高回落且量能萎缩，通常是分歧前兆。</div>
+  </div>
+</div>
+
+<div class="modal-mask" id="m-lsp" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-label="龙头分时排列">
+    <button class="modal-x" type="button" aria-label="关闭">×</button>
+    <div class="modal-head">
+      <span class="c-ico">♛</span><span class="c-title">龙头卡位 · 分时排列</span><span class="c-sub">DRAGON INTRADAY</span>
+      <span class="c-right"><i class="dot"></i>实时重排</span>
+    </div>
+    <div class="lsp-list" id="lspList"></div>
+    <div class="modal-note">每 4.2 秒按涨幅重新排序；左侧名次变化即代表龙头卡位切换，迷你曲线为当日分时形态。</div>
+  </div>
+</div>
+
+<div class="modal-mask" id="m-leadk" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-label="龙头K线演练">
+    <button class="modal-x" type="button" aria-label="关闭">×</button>
+    <div class="modal-head">
+      <span class="c-ico">▥</span><span class="c-title">龙头 K 线演练</span><span class="c-sub">DRAGON CANDLE DRILL</span>
+      <span class="c-right"><span class="dim">1 分钟 K · 每 1.5 秒推进</span></span>
+    </div>
+    <div class="lk-tabs" id="lkTabs"></div>
+    <div class="lk-hero">
+      <span class="lk-name" id="lkName">中际旭创</span>
+      <span class="lk-code" id="lkCode">300308</span>
+      <span class="badge lb" id="lkLb">5 连板</span>
+      <span class="c-up num" id="lkPct" style="font-weight:700">+10.00%</span>
+    </div>
+    <div class="chart" id="leadChart" style="height:300px"></div>
+    <div class="lk-stats">
+      <div class="stat-box"><b class="num" id="lkOpen">--</b><span>今开</span></div>
+      <div class="stat-box"><b class="num c-up" id="lkHigh">--</b><span>最高</span></div>
+      <div class="stat-box"><b class="num c-down" id="lkLow">--</b><span>最低</span></div>
+      <div class="stat-box"><b class="num" id="lkVol">--</b><span>成交量</span></div>
+    </div>
+    <div class="modal-note">模拟盘口：每 1.5 秒推进一根 1 分钟 K，接板/炸板时会出现放量长上影，可用来练习「打板 — 分歧 — 回封」的节奏判断。数据为演示用模拟序列。</div>
+  </div>
+</div>
 
   <footer class="foot">
     <b>短线助手 · SHORT-LINE DESK</b> — 指数行情优先接入公开实时快照，不可用时自动回落本地模拟；连板梯队、资金与回测数据由本地模拟生成，仅用于产品形态展示，不构成任何投资建议。<br>
@@ -953,6 +1099,6 @@ input[type=range]::-webkit-slider-thumb{
 <button class="wxfloat" id="wxFloat" aria-label="专业量化交流">📈 专业量化</button>
 
 <script src="assets/echarts.min.js"></script>
-<script src="assets/app.js?v=20261228"></script>
+<script src="assets/app.js?v=20261229"></script>
 </body>
 </html>
