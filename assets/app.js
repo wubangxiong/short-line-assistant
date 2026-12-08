@@ -122,9 +122,9 @@
     cards.forEach(function (card, i) {
       var data = INDICES[i];
       if (!data) return;
-      var dv = data.val * rnd(-0.0009, 0.0009);
+      var dv = i === 0 ? 0 : data.val * rnd(-0.0009, 0.0009);
       data.val += dv;
-      if (DATA_MODE === 'sim') data.pct = clamp(data.pct + rnd(-0.06, 0.07), -3.2, 3.6);
+      if (DATA_MODE === 'sim' && i !== 0) data.pct = clamp(data.pct + rnd(-0.06, 0.07), -3.2, 3.6);
       data.sub += dv;
       var valEl = card.querySelector('.idx-val');
       var pctEl = card.querySelector('.idx-pct');
@@ -170,6 +170,8 @@
     renderTicker();
     seedKline(INDICES[2].val);
     renderKline();
+    initShData();
+    renderSh(false);
     pushAiFeed('sys', '已接入公开实时指数快照，温度与梯队同步刷新。');
     return true;
   }
@@ -1001,6 +1003,172 @@
     });
   }
 
+  /* ================= 上证分时 + 龙头分时排列 ================= */
+  var SH = { data: [], times: [], price: 3426.18, prev: 3397.0 };
+
+  function shClock(n) {
+    var out = [], now = Date.now(), i;
+    for (i = n - 1; i >= 0; i--) {
+      var d = new Date(now - i * 60000);
+      out.push(pad2(d.getHours()) + ':' + pad2(d.getMinutes()));
+    }
+    return out;
+  }
+
+  function initShData() {
+    var x = INDICES[0];
+    SH.prev = x.val / (1 + x.pct / 100);
+    SH.price = x.val;
+    var n = 126, i, v = SH.prev + (x.val - SH.prev) * 0.12;
+    SH.times = shClock(n);
+    SH.data = [];
+    for (i = 0; i < n; i++) {
+      var target = SH.prev + (x.val - SH.prev) * (i / (n - 1));
+      v = v + (target - v) * 0.1 + rnd(-1.5, 1.6);
+      SH.data.push(+v.toFixed(2));
+    }
+    SH.data[n - 1] = x.val;
+  }
+
+  function updateShHead() {
+    var pct = (SH.price - SH.prev) / SH.prev * 100;
+    var p = document.getElementById('shPrice');
+    var pc = document.getElementById('shPct');
+    if (p) {
+      p.textContent = SH.price.toFixed(2);
+      p.style.color = pct >= 0 ? COLOR.up : COLOR.down;
+    }
+    if (pc) {
+      pc.className = 'sh-pct ' + (pct >= 0 ? 'up' : 'down');
+      pc.textContent = sign(pct) + pct.toFixed(2) + '%';
+    }
+  }
+
+  function renderSh(first) {
+    var c = first ? initChart('shChart') : charts.shChart;
+    if (!c) return;
+    var up = SH.price >= SH.prev;
+    var col = up ? COLOR.up : COLOR.down;
+    var area = hasEcharts()
+      ? new window.echarts.graphic.LinearGradient(0, 0, 0, 1, [
+        { offset: 0, color: up ? 'rgba(255,59,92,.38)' : 'rgba(31,214,162,.32)' },
+        { offset: 1, color: 'rgba(74,123,255,0)' }
+      ])
+      : 'rgba(74,123,255,.18)';
+
+    c.setOption({
+      animationDuration: first ? 900 : 520,
+      animationDurationUpdate: 520,
+      grid: { left: 8, right: 10, top: 14, bottom: 20 },
+      xAxis: {
+        type: 'category',
+        data: SH.times,
+        boundaryGap: false,
+        axisLine: { lineStyle: { color: 'rgba(120,160,255,.16)' } },
+        axisTick: { show: false },
+        axisLabel: {
+          color: COLOR.dim, fontSize: 8.5, fontFamily: FONT,
+          interval: Math.max(1, Math.floor(SH.times.length / 5))
+        },
+        splitLine: { show: false }
+      },
+      yAxis: {
+        type: 'value',
+        scale: true,
+        position: 'right',
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: {
+          color: COLOR.dim, fontSize: 8.5, fontFamily: FONT,
+          formatter: function (v) { return Number(v).toFixed(0); }
+        },
+        splitLine: { lineStyle: { color: 'rgba(120,160,255,.07)', type: 'dashed' } }
+      },
+      series: [{
+        type: 'line',
+        data: SH.data,
+        smooth: true,
+        symbol: 'none',
+        lineStyle: { width: 1.9, color: col, shadowBlur: 12, shadowColor: up ? 'rgba(255,59,92,.5)' : 'rgba(31,214,162,.42)' },
+        areaStyle: { color: area },
+        markLine: {
+          silent: true,
+          symbol: 'none',
+          label: { show: false },
+          lineStyle: { color: 'rgba(120,160,255,.3)', type: 'dashed', width: 1 },
+          data: [{ yAxis: SH.prev }]
+        }
+      }]
+    }, false);
+    updateShHead();
+  }
+
+  function liveSh() {
+    if (!SH.data.length) return;
+    var t = new Date();
+    SH.times.push(pad2(t.getHours()) + ':' + pad2(t.getMinutes()));
+    SH.times.shift();
+    var last = SH.data[SH.data.length - 1];
+    /* 以上证指数条为锚，避免同一指数出现两套数值 */
+    var anchor = INDICES[0].val;
+    var next = clamp(last * 0.8 + anchor * 0.2 + rnd(-0.9, 0.95), SH.prev * 0.976, SH.prev * 1.036);
+    SH.data.push(+next.toFixed(2));
+    SH.data.shift();
+    SH.price = SH.data[SH.data.length - 1];
+
+    INDICES[0].val = SH.price;
+    INDICES[0].sub = SH.price - SH.prev;
+    INDICES[0].pct = (SH.price - SH.prev) / SH.prev * 100;
+    renderSh(false);
+  }
+
+  var LSP = [];
+
+  function initLsp() {
+    LSP = LEADS.map(function (x) {
+      var pts = [], v = 40, j;
+      for (j = 0; j < 40; j++) {
+        v = clamp(v + rnd(-4.4, 5.0) + (x.pct > 9 ? 1.15 : 0.25), 8, 94);
+        pts.push(+v.toFixed(1));
+      }
+      return { sec: x.sec, stk: x.stk, lb: x.lb, pct: x.pct, pts: pts };
+    });
+  }
+
+  function lspPoints(pts) {
+    return pts.map(function (v, i) {
+      return (i / (pts.length - 1) * 100).toFixed(1) + ',' + (26 - v / 100 * 22).toFixed(1);
+    }).join(' ');
+  }
+
+  function renderLsp() {
+    var box = document.getElementById('lspList');
+    if (!box) return;
+    var rows = LSP.slice().sort(function (a, b) { return b.pct - a.pct; });
+    box.innerHTML = rows.map(function (x, i) {
+      var up = x.pct >= 0;
+      return '<div class="lsp-row" style="animation-delay:' + (i * 28) + 'ms">' +
+        '<span class="lsp-rk">' + (i + 1) + '</span>' +
+        '<span class="lsp-name">' + x.stk + '<em>' + x.sec + '</em></span>' +
+        '<span class="lsp-lb">' + x.lb + '</span>' +
+        '<span class="lsp-pct ' + (up ? 'c-up' : 'c-down') + '">' + sign(x.pct) + x.pct.toFixed(2) + '%</span>' +
+        '<svg class="lsp-line ' + (up ? 'up' : 'down') + '" viewBox="0 0 100 28" preserveAspectRatio="none">' +
+          '<polyline points="' + lspPoints(x.pts) + '"/></svg>' +
+        '</div>';
+    }).join('');
+  }
+
+  function liveLsp() {
+    LSP.forEach(function (x) {
+      var swing = Math.random() < 0.22 ? rnd(-1.5, 1.6) : 0;
+      x.pct = +clamp(x.pct + rnd(-0.34, 0.36) + swing, 2.4, 10.05).toFixed(2);
+      var last = x.pts[x.pts.length - 1];
+      x.pts.push(+clamp(last + rnd(-4.6, 5.2), 6, 96).toFixed(1));
+      x.pts.shift();
+    });
+    renderLsp();
+  }
+
   /* ================= 短线精灵 ================= */
   var SP_KINDS = {
     zt: { label: '涨停', color: COLOR.up },
@@ -1224,6 +1392,9 @@
 
       revealMetrics(res);
       drawEquity(res, curve);
+      pushSignal('回测', COLOR.cyan,
+        p.style + ' · 年化 <b>' + (res.annual * 100).toFixed(1) + '%</b> · 胜率 <b>' + res.winRate.toFixed(1) +
+        '%</b> · 回撤 <b>' + (res.maxdd * 100).toFixed(1) + '%</b>', 88);
 
       if (btn) { btn.disabled = false; btn.textContent = 'AI 生成策略并回测 →'; }
       if (state) state.textContent = '已完成 · ' + p.style;
@@ -1427,6 +1598,132 @@
     if (!seen) setTimeout(open, 3200);
   }
 
+  /* ================= AI 盘中监控 · 信号台 ================= */
+  var MON = { on: true, timer: null, count: 0, confs: [], wins: 0, total: 0 };
+
+  var SIG_POOL = [
+    { tag: '打板', c: COLOR.up, t: function () { return pick(['中际旭创', '新易盛', '寒武纪']) + ' 封单递增至 <b>' + rnd(1.6, 9.8).toFixed(1) + '</b> 亿，板内排名前 2'; } },
+    { tag: '低吸', c: COLOR.down, t: function () { return pick(['润泽科技', '三花智控']) + ' 回踩 5 日线 ' + rnd(1.2, 3.4).toFixed(1) + '%，分时量能温和'; } },
+    { tag: '减仓', c: COLOR.gold, t: function () { return '情绪温度 ' + MOOD.v.toFixed(1) + ' 逼近过热区，高位股建议减仓 1/3'; } },
+    { tag: '异动', c: COLOR.purple, t: function () { return '板块 <b>' + pick(['CPO', '算力', '固态电池', '低空经济']) + '</b> 5 分钟拉升 ' + rnd(1.2, 3.6).toFixed(1) + '%，主力净流入 ' + rnd(2, 18).toFixed(1) + ' 亿'; } },
+    { tag: '预警', c: COLOR.cyan, t: function () { return pick(['剑桥科技', '拓维信息']) + ' 涨停打开，炸板率升至 <b>' + rint(12, 22) + '%</b>'; } }
+  ];
+
+  function monClock() {
+    var d = new Date();
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+  }
+
+  function pushSignal(tag, color, html, conf) {
+    var box = document.getElementById('sigList');
+    if (!box) return;
+    var score = conf || rint(62, 94);
+    var el = document.createElement('div');
+    el.className = 'sig-item';
+    el.style.setProperty('--sc', color || COLOR.blue);
+    el.innerHTML =
+      '<span class="sig-time">' + monClock() + '</span>' +
+      '<span class="sig-tag">' + tag + '</span>' +
+      '<span class="sig-txt">' + html + '</span>' +
+      '<span class="sig-conf"><i style="width:' + score + '%"></i></span>';
+    box.insertBefore(el, box.firstChild);
+    while (box.children.length > 6) box.removeChild(box.lastChild);
+
+    MON.count++;
+    MON.confs.push(score);
+    MON.total++;
+    if (score >= 78) MON.wins++;
+    setText('sigCount', MON.count);
+    var sum = 0;
+    MON.confs.forEach(function (v) { sum += v; });
+    setText('sigHit', (sum / MON.confs.length).toFixed(0) + '%');
+    setText('sigPnl', (MON.wins / MON.total * 100).toFixed(0) + '%');
+  }
+
+  function autoSignal() {
+    if (!MON.on) return;
+    var s = pick(SIG_POOL);
+    pushSignal(s.tag, s.c, s.t(), rint(58, 96));
+  }
+
+  function aiRead() {
+    var box = document.getElementById('monRead');
+    if (!box) return;
+    box.innerHTML = '';
+
+    var temp = MOOD.v;
+    var info = moodInfo(temp);
+    var lead = LEADS.slice().sort(function (a, b) { return b.pct - a.pct; })[0];
+    var money = MONEY.cum[MONEY.cum.length - 1] || 0;
+    var call, callText;
+
+    if (temp >= 80) {
+      call = '结论：情绪沸点，禁止追高，只做龙头分歧低吸，总仓位 ≤ 20%。';
+      callText = '情绪沸点，禁止追高，只做龙头分歧低吸';
+    } else if (temp >= 65) {
+      call = '结论：情绪偏热，优先龙头低吸 + 首板卡位，单票 ≤ 20%，破板即走。';
+      callText = '情绪偏热，优先龙头低吸与首板卡位';
+    } else if (temp >= 50) {
+      call = '结论：情绪回暖，可轻仓参与首板与接力，止损 5% 严格执行。';
+      callText = '情绪回暖，可轻仓参与首板与接力';
+    } else {
+      call = '结论：情绪偏冷，以观察为主，等温度回到 45 上方再动手。';
+      callText = '情绪偏冷，以观察为主';
+    }
+
+    var lines = [
+      '[情绪] 温度 <b>' + temp.toFixed(1) + '</b>（' + info.zone + '），涨停约 <b>' + Math.round(temp * 0.95) + '</b> 家，封板率 <b>' + Math.round(50 + temp * 0.38) + '%</b>',
+      '[梯队] 连板高度 <b>' + Math.max(2, Math.round(temp / 14)) + '</b> 板，' + (temp >= 70 ? '梯队完整，接力意愿强' : '梯队有断层，注意高位分歧'),
+      '[资金] 主力净流入 <b>' + sign(money) + fmt(money, 1) + ' 亿</b>，集中于 CPO / 算力 / 半导体',
+      '[龙头] <b>' + lead.stk + '</b> ' + lead.lb + '，日内 <b>' + sign(lead.pct) + lead.pct.toFixed(2) + '%</b>，分时曲线保持强势',
+      '[方案] AI 回测建议：' + aiParams.style + ' · 持股 ' + aiParams.hold + ' 天 · 单票 ' + aiParams.pos + '% · 止损 ' + aiParams.stop + '%'
+    ];
+
+    var i = 0;
+    var timer = setInterval(function () {
+      if (i < lines.length) {
+        var d = document.createElement('div');
+        d.className = 'mr-line';
+        d.innerHTML = lines[i];
+        box.appendChild(d);
+        box.scrollTop = box.scrollHeight;
+        i++;
+        return;
+      }
+      clearInterval(timer);
+      var c = document.createElement('div');
+      c.className = 'mr-call';
+      c.textContent = call;
+      box.appendChild(c);
+      box.scrollTop = box.scrollHeight;
+      pushSignal('解读', COLOR.purple, 'AI 一键解读：' + callText, 92);
+    }, 240);
+  }
+
+  function initMonitor() {
+    pushSignal('系统', COLOR.blue, '监控已启动，扫描 5 大指数 · 8 只龙头 · 32 个板块', 99);
+    setTimeout(function () { autoSignal(); }, 1800);
+    setTimeout(function () { autoSignal(); }, 3600);
+    MON.timer = setInterval(autoSignal, 5200);
+
+    var toggle = document.getElementById('monToggle');
+    if (toggle) {
+      toggle.addEventListener('click', function () {
+        MON.on = !MON.on;
+        toggle.textContent = MON.on ? '暂停监控' : '恢复监控';
+        toggle.classList.toggle('off', !MON.on);
+        setText('monState', MON.on ? '监控运行中' : '监控已暂停');
+        var dot = document.getElementById('monDot');
+        if (dot) dot.classList.toggle('off', !MON.on);
+        pushSignal(MON.on ? '恢复' : '暂停', MON.on ? COLOR.cyan : COLOR.gold,
+          MON.on ? 'AI 监控已恢复，继续扫描盘口异动。' : 'AI 监控已暂停，信号流不再更新。', 100);
+      });
+    }
+
+    var read = document.getElementById('aiRead');
+    if (read) read.addEventListener('click', aiRead);
+  }
+
   /* ================= 开场动画 ================= */
   function initBoot() {
     var boot = document.getElementById('boot');
@@ -1456,9 +1753,18 @@
 
     renderMood();
     setInterval(liveMood, 8000);
+    setInterval(function () {
+      MOOD.v = clamp(MOOD.v + rnd(-0.32, 0.33), 24, 89);
+      renderMood();
+    }, 2400);
 
     initKline();
     initAiFeed();
+
+    initShData();
+    renderSh(true);
+    initLsp();
+    renderLsp();
 
     renderRadar(true);
     initTrendData();
@@ -1471,6 +1777,7 @@
     renderLeads();
     initSprite();
     initAiForm();
+    initMonitor();
     initPopup();
 
     setInterval(liveRadar, 7000);
@@ -1478,6 +1785,8 @@
     setInterval(liveMoney, 11000);
     setInterval(liveSectors, 5200);
     setInterval(liveLeads, 4600);
+    setInterval(liveSh, 2000);
+    setInterval(liveLsp, 4200);
 
     setTimeout(loadRealQuotes, 2400);
 

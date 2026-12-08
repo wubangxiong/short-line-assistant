@@ -468,6 +468,100 @@ input[type=range]::-webkit-slider-thumb{
 .af-item i{font-style:normal;font-family:var(--num);color:var(--gold);font-weight:700}
 .af-item.hot{background:linear-gradient(120deg,rgba(255,59,92,.1),rgba(255,214,10,.05));border-color:rgba(255,110,90,.24);border-left-color:var(--up)}
 
+/* ---------- 分时区块 ---------- */
+.pulse-grid{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.sh-price{font-size:16px;font-weight:800;letter-spacing:.3px;transition:color .3s}
+.sh-pct{padding:1px 6px;border-radius:6px;font-size:10px;font-weight:700;font-family:var(--num);transition:background .3s,color .3s}
+.sh-pct.up{color:var(--up);background:rgba(255,59,92,.13)}
+.sh-pct.down{color:var(--down);background:rgba(31,214,162,.12)}
+.lsp-list{display:flex;flex-direction:column;gap:5px}
+.lsp-row{
+  display:grid;grid-template-columns:17px minmax(0,1fr) 44px 58px 104px;align-items:center;gap:7px;
+  padding:5.5px 8px;border-radius:9px;background:rgba(74,123,255,.04);
+  border:1px solid rgba(74,123,255,.1);animation:lspIn .45s ease both;
+}
+@keyframes lspIn{from{opacity:0;transform:translateX(-9px)}to{opacity:1;transform:none}}
+.lsp-rk{font-family:var(--num);font-size:10px;font-weight:800;color:var(--dim);text-align:center}
+.lsp-row:nth-child(1) .lsp-rk{color:var(--gold);text-shadow:0 0 8px rgba(255,214,10,.6)}
+.lsp-row:nth-child(2) .lsp-rk{color:var(--purple)}
+.lsp-name{font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lsp-name em{font-style:normal;font-size:8.5px;color:var(--dim);margin-left:4px;letter-spacing:.5px}
+.lsp-lb{font-size:9px;color:var(--text2);text-align:center;white-space:nowrap}
+.lsp-pct{font-family:var(--num);font-size:11px;font-weight:800;text-align:right}
+.lsp-line{width:104px;height:28px;overflow:visible;transition:opacity .3s}
+.lsp-line polyline{fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;transition:stroke .3s}
+.lsp-line.up polyline{stroke:var(--up);filter:drop-shadow(0 0 4px rgba(255,59,92,.55))}
+.lsp-line.down polyline{stroke:var(--down);filter:drop-shadow(0 0 4px rgba(31,214,162,.5))}
+
+/* ---------- 温度计动效 ---------- */
+.thermo-fill::after{
+  content:"";position:absolute;left:0;right:0;top:-40%;height:38%;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(255,255,255,.55),transparent);
+  animation:mercuryFlow 2.6s linear infinite;
+}
+@keyframes mercuryFlow{0%{transform:translateY(0)}100%{transform:translateY(370%)}}
+.thermo-bulb{animation:bulbBreath 2.8s ease-in-out infinite}
+@keyframes bulbBreath{0%,100%{filter:brightness(1)}50%{filter:brightness(1.32)}}
+.mood-val{animation:moodGlow 3.4s ease-in-out infinite}
+@keyframes moodGlow{0%,100%{text-shadow:0 0 10px rgba(255,214,10,.18)}50%{text-shadow:0 0 26px rgba(255,214,10,.45)}}
+.dot.gold{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+
+/* ---------- AI 监控 ---------- */
+.mon-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.mon-btn{
+  padding:8px 15px;border-radius:10px;font-size:11.5px;font-weight:700;color:#fff;
+  background:linear-gradient(100deg,#4a7bff,#8a2bff);
+  box-shadow:0 6px 18px rgba(74,123,255,.28);
+  transition:transform .18s,box-shadow .18s,opacity .2s;
+}
+.mon-btn:hover{transform:translateY(-1px);box-shadow:0 9px 24px rgba(74,123,255,.42)}
+.mon-btn:active{transform:scale(.97)}
+.mon-btn.ghost{background:rgba(74,123,255,.1);border:1px solid rgba(74,123,255,.3);color:var(--text2);box-shadow:none}
+.mon-btn.off{opacity:.55}
+.mon-stat{font-size:9.5px;color:var(--dim);letter-spacing:.4px;white-space:nowrap}
+.mon-stat b{font-size:12px;margin-left:3px}
+.mon-hint{margin-left:auto;font-size:8.5px;letter-spacing:1.2px;color:var(--dim);white-space:nowrap}
+.mon-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mon-block{
+  min-width:0;position:relative;overflow:hidden;padding:10px 12px;border-radius:12px;
+  border:1px solid rgba(74,123,255,.1);background:rgba(8,14,30,.5);
+}
+.mon-block::after{
+  content:"";position:absolute;left:0;right:0;top:0;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(0,229,255,.55),transparent);
+  animation:scanSweep 3.6s linear infinite;
+}
+@keyframes scanSweep{0%{transform:translateY(0);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateY(238px);opacity:0}}
+.mon-sub{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;letter-spacing:.6px;margin-bottom:9px}
+.mon-sub span{margin-left:auto;font-size:7.5px;letter-spacing:1.6px;color:var(--dim)}
+.sig-list{height:220px;overflow:hidden;display:flex;flex-direction:column;gap:6px}
+.sig-item{
+  display:grid;grid-template-columns:52px 34px minmax(0,1fr) 42px;align-items:center;gap:7px;
+  padding:6px 8px;border-radius:8px;font-size:10px;
+  background:rgba(74,123,255,.05);border-left:2px solid var(--sc,#4a7bff);
+  animation:sigIn .5s cubic-bezier(.2,.9,.3,1.1) both;
+}
+@keyframes sigIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.sig-time{font-family:var(--num);font-size:8.5px;color:var(--dim)}
+.sig-tag{
+  font-size:8.5px;font-weight:800;text-align:center;padding:1px 0;border-radius:5px;
+  color:var(--sc);background:rgba(120,160,255,.1);
+}
+.sig-txt{color:var(--text2);line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sig-txt b{color:var(--text)}
+.sig-conf{height:3px;border-radius:2px;background:rgba(120,160,255,.14);overflow:hidden}
+.sig-conf i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--purple));animation:confIn .8s ease both}
+@keyframes confIn{from{width:0}}
+.mon-read{height:220px;overflow:hidden;display:flex;flex-direction:column;gap:3px;font-size:10px;line-height:1.72;color:var(--text2)}
+.mon-read b{color:var(--text)}
+.mr-line{animation:mrIn .34s ease both}
+@keyframes mrIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.mr-call{
+  margin-top:5px;padding:7px 9px;border-radius:8px;font-size:10px;color:var(--text);font-weight:700;
+  border:1px solid rgba(255,214,10,.28);background:linear-gradient(120deg,rgba(255,214,10,.1),rgba(255,59,92,.05));
+  animation:mrIn .4s ease both;
+}
+
 /* ---------- 爆发光环 / 开场遮罩 ---------- */
 .fx-burst{
   position:fixed;width:16px;height:16px;border:2px solid var(--gold);border-radius:50%;
@@ -515,6 +609,8 @@ input[type=range]::-webkit-slider-thumb{
   .ai-grid{grid-template-columns:1fr;gap:14px}
   .ai-form{padding-right:0;border-right:none;border-bottom:1px solid rgba(120,160,255,.1);padding-bottom:14px}
   .sp-list{height:280px}
+  .pulse-grid,.mon-grid{grid-template-columns:1fr}
+  .mon-hint{display:none}
 }
 @media (max-width:680px){
   .mood-grid{grid-template-columns:1fr}
@@ -532,6 +628,14 @@ input[type=range]::-webkit-slider-thumb{
   .lead-row{grid-template-columns:20px 66px minmax(0,1fr) 46px 48px;gap:6px;font-size:10.5px}
   .qq-pop{width:100%;padding:14px}
   .wxfloat{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:9px 13px;font-size:11px}
+  .lsp-row{grid-template-columns:15px minmax(0,1fr) 40px 52px;gap:6px}
+  .lsp-line{display:none}
+  .mon-bar{gap:8px}
+  .mon-btn{flex:1 1 auto;padding:8px 10px;font-size:11px;white-space:nowrap}
+  .mon-stat{font-size:9px}
+  .sig-item{grid-template-columns:46px 32px minmax(0,1fr);gap:6px}
+  .sig-conf{display:none}
+  .sig-list,.mon-read{height:190px}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.001ms!important;transition-duration:.001ms!important}
@@ -591,6 +695,31 @@ input[type=range]::-webkit-slider-thumb{
         <div class="af-head"><i class="dot"></i>AI 实时解读<span class="af-sub">AI INSIGHT STREAM</span></div>
         <div class="ai-feed" id="aiFeed" aria-live="polite"></div>
       </div>
+    </div>
+  </section>
+
+  <section class="pulse-grid">
+    <div class="card sh-card">
+      <div class="c-head">
+        <span class="c-ico">〽</span>
+        <span class="c-title">上证指数 · 分时走势</span>
+        <span class="c-sub">SSE INTRADAY</span>
+        <span class="c-right">
+          <span class="sh-price num" id="shPrice">3426.18</span>
+          <span class="sh-pct up" id="shPct">+0.86%</span>
+        </span>
+      </div>
+      <div class="chart" id="shChart" style="height:214px"></div>
+    </div>
+
+    <div class="card lsp-card">
+      <div class="c-head">
+        <span class="c-ico">♛</span>
+        <span class="c-title">龙头卡位 · 分时排列</span>
+        <span class="c-sub">DRAGON INTRADAY</span>
+        <span class="c-right"><i class="dot"></i>实时重排</span>
+      </div>
+      <div class="lsp-list" id="lspList"></div>
     </div>
   </section>
 
@@ -767,6 +896,33 @@ input[type=range]::-webkit-slider-thumb{
     </div>
   </section>
 
+  <section class="card mon-card">
+    <div class="c-head">
+      <span class="c-ico">◎</span>
+      <span class="c-title">AI 盘中监控 · 信号台</span>
+      <span class="c-sub">AI MONITOR</span>
+      <span class="c-right"><i class="dot" id="monDot"></i><span id="monState">监控运行中</span></span>
+    </div>
+    <div class="mon-bar">
+      <button class="mon-btn" id="aiRead">⚡ AI 一键解读</button>
+      <button class="mon-btn ghost" id="monToggle">暂停监控</button>
+      <span class="mon-stat">今日信号 <b class="num" id="sigCount">0</b></span>
+      <span class="mon-stat">置信均值 <b class="num c-gold" id="sigHit">--</b></span>
+      <span class="mon-stat">信号胜率 <b class="num c-up" id="sigPnl">--</b></span>
+      <span class="mon-hint" id="monHint">AI 正在扫描 5 大指数 · 8 只龙头 · 32 个板块</span>
+    </div>
+    <div class="mon-grid">
+      <div class="mon-block">
+        <div class="mon-sub"><i class="dot"></i>实时信号流<span>LIVE SIGNALS</span></div>
+        <div class="sig-list" id="sigList" aria-live="polite"></div>
+      </div>
+      <div class="mon-block">
+        <div class="mon-sub"><i class="dot gold"></i>AI 一键解读<span>AI BRIEFING</span></div>
+        <div class="mon-read" id="monRead"><span class="dim">点击上方「AI 一键解读」，AI 会结合情绪温度、连板梯队、主力资金与龙头分时，给出当下可执行的判断与回测信号。</span></div>
+      </div>
+    </div>
+  </section>
+
   <footer class="foot">
     <b>短线助手 · SHORT-LINE DESK</b> — 指数行情优先接入公开实时快照，不可用时自动回落本地模拟；连板梯队、资金与回测数据由本地模拟生成，仅用于产品形态展示，不构成任何投资建议。<br>
     市场有风险，入市需谨慎；历史回测不代表未来收益。
@@ -797,6 +953,6 @@ input[type=range]::-webkit-slider-thumb{
 <button class="wxfloat" id="wxFloat" aria-label="专业量化交流">📈 专业量化</button>
 
 <script src="assets/echarts.min.js"></script>
-<script src="assets/app.js?v=20261226"></script>
+<script src="assets/app.js?v=20261228"></script>
 </body>
 </html>
