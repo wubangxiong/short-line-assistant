@@ -552,6 +552,7 @@ body.modal-open{overflow:hidden}
 .lsp-line polyline{fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;transition:stroke .3s}
 .lsp-line.up polyline{stroke:var(--up);filter:drop-shadow(0 0 4px rgba(255,59,92,.55))}
 .lsp-line.down polyline{stroke:var(--down);filter:drop-shadow(0 0 4px rgba(31,214,162,.5))}
+.lsp-line.pending{display:inline-block;width:104px;height:28px;border-radius:6px;background:repeating-linear-gradient(90deg,rgba(120,160,255,.10) 0 8px,transparent 8px 16px)}
 
 /* ---------- 温度计动效 ---------- */
 .thermo-fill::after{
@@ -875,8 +876,8 @@ body.modal-open{overflow:hidden}
       <div class="c-head">
         <span class="c-ico">✦</span>
         <span class="c-title">短线精灵</span>
-        <span class="c-sub">LIVE SPRITE</span>
-        <span class="c-right"><i class="dot"></i>实时播报</span>
+        <span class="c-sub">MARKET SCAN</span>
+        <span class="c-right"><i class="dot"></i>盘中扫描</span>
       </div>
       <div class="sp-tabs" id="spTabs">
         <button class="sp-tab on" data-k="all">全部</button>
@@ -887,6 +888,7 @@ body.modal-open{overflow:hidden}
         <button class="sp-tab" data-k="lt">龙头</button>
       </div>
       <div class="sp-list" id="spList" aria-live="polite"></div>
+      <div class="modal-note" style="margin-top:10px">播报标的与「封板 / 炸板」时间戳均取自东方财富涨停池、炸板池的盘中原始字段（fbt / lbt），按封板先后顺序轮播；统计类条目为当前快照。</div>
     </div>
 
     <div class="mini-tiles">

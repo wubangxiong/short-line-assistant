@@ -145,7 +145,11 @@
   }
 
   function fetchMinute(code) {
-    return getJSON('https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=' + code + '&_=' + Date.now());
+    var t = Date.now();
+    return getJSON([
+      'https://ifzq.gtimg.cn/appstock/app/minute/query?code=' + code + '&_=' + t,
+      'https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=' + code + '&_=' + t
+    ]);
   }
 
   function fetchMkline(code) {
@@ -163,9 +167,6 @@
     var node = resp && resp.data && resp.data[code];
     if (!node || !node.data) throw new Error('bad minute');
     var list = node.data.data || [];
-    var qt = node.qt && node.qt[code] ? node.qt[code] : null;
-    var prev = qt ? parseFloat(qt[4]) : 0;
-    var cur = qt ? parseFloat(qt[3]) : 0;
     var times = [], prices = [];
     list.forEach(function (row) {
       var p = String(row).split(' ');
@@ -177,7 +178,15 @@
       prices.push(+px.toFixed(2));
     });
     if (!times.length) throw new Error('empty minute');
-    return { times: times, prices: prices, prev: prev, cur: cur || prices[prices.length - 1] };
+    /* 腾讯的 qt[code] 有时是空对象、data.prec 亦可能缺失，逐级兜底取现价与昨收 */
+    var qt = node.qt && node.qt[code];
+    var qtArr = qt && typeof qt.length === 'number' && qt.length > 5 ? qt : null;
+    var cur = qtArr ? parseFloat(qtArr[3]) : 0;
+    var prev = qtArr ? parseFloat(qtArr[4]) : 0;
+    if (!isFinite(cur) || cur <= 0) cur = prices[prices.length - 1];
+    if (!isFinite(prev) || prev <= 0) prev = parseFloat(node.data.prec) || 0;
+    if (!isFinite(prev) || prev <= 0) prev = prices[0];
+    return { times: times, prices: prices, prev: prev, cur: cur };
   }
 
   function parseMkline(resp, code) {
@@ -233,7 +242,7 @@
       code: p.c, market: p.m, q: mk + p.c,
       stk: p.n, sec: shiftSectorName(p.hybk), lb: lbText(lb), lbNum: lb,
       pct: +(+p.zdp).toFixed(2), fund: (p.fund || 0) / 1e8,
-      price: +((p.p || 0) / 1000).toFixed(2)
+      price: +((p.p || 0) / 1000).toFixed(2), fbt: p.lbt || p.fbt || 0
     };
   }
 
@@ -258,10 +267,23 @@
     return out;
   }
 
+  /* 按封板时间（fbt）排序后的真实涨停池，短线精灵据此按盘中真实节奏轮转播报 */
+  function poolSorted(kind) {
+    var src = kind === 'zb' ? REAL.zb : REAL.zt;
+    if (!src || !src.pool || !src.pool.length) return null;
+    if (src._sorted && src._sorted.length === src.pool.length) return src._sorted;
+    src._sorted = src.pool.slice().sort(function (a, b) {
+      return (+a.fbt || 1e9) - (+b.fbt || 1e9);
+    });
+    return src._sorted;
+  }
+
   function poolPick() {
-    var pool = REAL.zt && REAL.zt.pool;
-    if (!pool || !pool.length) return null;
-    return pool[Math.floor(Math.random() * pool.length)];
+    var list = poolSorted('zt');
+    if (!list) return null;
+    var p = list[SP_CUR.zt++ % list.length];
+    SP_TS = p.lbt || p.fbt || '';
+    return p;
   }
 
   function recomputeMood() {
@@ -303,6 +325,7 @@
     renderLeads();
     renderLeadHero();
     renderTicker();
+    if (!REAL.lspReal) initLsp();
     renderLsp();
     renderMood();
     syncTiles();
@@ -417,14 +440,15 @@
     var out = [];
     pairs.forEach(function (p) {
       if (!p || !p.min || !p.item) return;
+      if (!p.min.prices || p.min.prices.length < 2) return;
       var pts = normalizePts(p.min.prices);
-      var pct = p.min.prev ? (p.min.cur - p.min.prev) / p.min.prev * 100 : 0;
+      var pct = p.min.prev > 0 ? (p.min.cur - p.min.prev) / p.min.prev * 100 : p.item.pct;
       out.push({
         sec: p.item.sec, stk: p.item.stk, lb: p.item.lb,
         pct: +pct.toFixed(2), pts: pts, code: p.item.code
       });
     });
-    if (!out.length) return;
+    if (out.length < 2) return;
     LSP = out;
     REAL.lspReal = true;
     renderLsp();
@@ -1653,17 +1677,14 @@
 
   function initLsp() {
     if (REAL.lspReal) return;
+    /* 真实分时未就绪时只保留真实标的与涨幅，不伪造分时曲线 */
     LSP = LEADS.map(function (x) {
-      var pts = [], v = 40, j;
-      for (j = 0; j < 40; j++) {
-        v = clamp(v + rnd(-4.4, 5.0) + (x.pct > 9 ? 1.15 : 0.25), 8, 94);
-        pts.push(+v.toFixed(1));
-      }
-      return { sec: x.sec, stk: x.stk, lb: x.lb, pct: x.pct, pts: pts };
+      return { sec: x.sec, stk: x.stk, lb: x.lb, pct: x.pct, pts: [] };
     });
   }
 
   function lspPoints(pts) {
+    if (!pts || pts.length < 2) return '';
     return pts.map(function (v, i) {
       return (i / (pts.length - 1) * 100).toFixed(1) + ',' + (26 - v / 100 * 22).toFixed(1);
     }).join(' ');
@@ -1675,30 +1696,28 @@
     var rows = LSP.slice().sort(function (a, b) { return b.pct - a.pct; });
     box.innerHTML = rows.map(function (x, i) {
       var up = x.pct >= 0;
+      var line = lspPoints(x.pts);
       return '<div class="lsp-row" style="animation-delay:' + (i * 28) + 'ms">' +
         '<span class="lsp-rk">' + (i + 1) + '</span>' +
         '<span class="lsp-name">' + x.stk + '<em>' + x.sec + '</em></span>' +
         '<span class="lsp-lb">' + x.lb + '</span>' +
         '<span class="lsp-pct ' + (up ? 'c-up' : 'c-down') + '">' + sign(x.pct) + x.pct.toFixed(2) + '%</span>' +
-        '<svg class="lsp-line ' + (up ? 'up' : 'down') + '" viewBox="0 0 100 28" preserveAspectRatio="none">' +
-          '<polyline points="' + lspPoints(x.pts) + '"/></svg>' +
+        (line ? '<svg class="lsp-line ' + (up ? 'up' : 'down') + '" viewBox="0 0 100 28" preserveAspectRatio="none">' +
+          '<polyline points="' + line + '"/></svg>' : '<span class="lsp-line pending"></span>') +
         '</div>';
     }).join('');
   }
 
   function liveLsp() {
     if (REAL.lspReal) return;
-    LSP.forEach(function (x) {
-      var swing = Math.random() < 0.22 ? rnd(-1.5, 1.6) : 0;
-      x.pct = +clamp(x.pct + rnd(-0.34, 0.36) + swing, 2.4, 10.05).toFixed(2);
-      var last = x.pts[x.pts.length - 1];
-      x.pts.push(+clamp(last + rnd(-4.6, 5.2), 6, 96).toFixed(1));
-      x.pts.shift();
-    });
+    if (!LSP.length && LEADS.length) initLsp();
     renderLsp();
   }
 
   /* ================= 短线精灵 ================= */
+  var SP_CUR = { zt: 0, zb: 0, sec: 0 };
+  var SP_TS = '';   /* 本轮播报对应的真实事件时间（HHMMSS 整数，来自东财涨停/炸板池） */
+
   var SP_KINDS = {
     zt: { label: '涨停', color: COLOR.up },
     zb: { label: '炸板', color: COLOR.gold },
@@ -1712,13 +1731,16 @@
     if (!pool || !pool.length) return null;
     var best = pool[0];
     pool.forEach(function (p) { if ((+p[field] || 0) > (+best[field] || 0)) best = p; });
+    SP_TS = best.lbt || best.fbt || '';
     return best;
   }
 
   function zbPick() {
-    var pool = REAL.zb && REAL.zb.pool;
-    if (!pool || !pool.length) return null;
-    return pool[Math.floor(Math.random() * pool.length)];
+    var list = poolSorted('zb');
+    if (!list) return null;
+    var p = list[SP_CUR.zb++ % list.length];
+    SP_TS = p.fbt || '';
+    return p;
   }
 
   var SP_POOL = {
@@ -1753,8 +1775,7 @@
       },
       function () {
         var p = zbPick();
-        return p ? '<b>' + p.n + '</b> 涨停打开，成交额 <i>' + money2((p.amount || 0) / 1e4) + ' 万元</i>'
-          : '暂无炸板记录';
+        return p ? '<b>' + p.n + '</b> 涨停打开，成交额 <i>' + ((p.amount || 0) / 1e8).toFixed(2) + ' 亿元</i>' : '暂无炸板记录';
       }
     ],
     dd: [
@@ -1774,31 +1795,37 @@
     yd: [
       function () {
         var p = poolExtreme('hs');
-        return p ? '<b>' + p.n + '</b> 换手率 <i>' + fmt(p.hs, 1) + '%</i>，成交 ' + money2((p.amount || 0) / 1e4) + ' 万元' : '异动扫描中…';
+        return p ? '<b>' + p.n + '</b> 换手率 <i>' + fmt(p.hs, 1) + '%</i>，成交 ' + ((p.amount || 0) / 1e8).toFixed(2) + ' 亿元' : '异动扫描中…';
       },
       function () {
         var p = poolPick();
         return p ? '<b>' + p.n + '</b> 涨幅 <i>' + sign(+p.zdp) + fmt(+p.zdp, 2) + '%</i>，' + lbText(p.lbc || 1) : '异动扫描中…';
       },
       function () {
-        var s = SECS[Math.floor(Math.random() * Math.max(1, Math.min(4, SECS.length)))];
+        var n = Math.max(1, Math.min(4, SECS.length));
+        var s = SECS[SP_CUR.sec++ % n];
         return s ? '板块 <b>' + s.name + '</b> 主力净流入 <i>' + sign(s.v) + fmt(s.v, 1) + '</i> 亿，资金关注度上升' : '板块异动扫描中…';
       }
     ],
     lt: [
       function () {
         var top = LEADS[0];
-        return top ? '<b>' + top.stk + '</b> ' + top.lb + '，龙头地位' + ((top.lbNum || 0) >= 3 ? '稳固' : '待确认') + '，封单 <i>' +
-          (top.fund || 0).toFixed(1) + '</i> 亿'
-          : '龙头标的加载中…';
+        if (!top) return '龙头标的加载中…';
+        SP_TS = top.fbt;
+        return '<b>' + top.stk + '</b> ' + top.lb + '，龙头地位' + ((top.lbNum || 0) >= 3 ? '稳固' : '待确认') + '，封单 <i>' +
+          (top.fund || 0).toFixed(1) + '</i> 亿';
       },
       function () {
         var top = LEADS[0];
-        return top ? '空间板 <b>' + top.stk + '</b> 封单增至 <i>' + (top.fund || 0).toFixed(1) + '</i> 亿，所属 <b>' + top.sec + '</b>' : '龙头标的加载中…';
+        if (!top) return '龙头标的加载中…';
+        SP_TS = top.fbt;
+        return '空间板 <b>' + top.stk + '</b> 封单 <i>' + (top.fund || 0).toFixed(1) + '</i> 亿，所属 <b>' + top.sec + '</b>';
       },
       function () {
         var s = LEADS[1];
-        return s ? '<b>' + s.stk + '</b> 卡位二线龙头，' + s.lb + '，日内 <i>' + sign(s.pct) + s.pct.toFixed(2) + '%</i>' : '龙头标的加载中…';
+        if (!s) return '龙头标的加载中…';
+        SP_TS = s.fbt;
+        return '<b>' + s.stk + '</b> 卡位二线龙头，' + s.lb + '，日内 <i>' + sign(s.pct) + s.pct.toFixed(2) + '%</i>';
       }
     ]
   };
@@ -1806,7 +1833,17 @@
   var spState = { filter: 'all', timer: null, seq: 0 };
   var SP_MAX = 40;
 
+  function fmtEventTs(t) {
+    var n = parseInt(t, 10);
+    if (!isFinite(n) || n <= 0) return '';
+    var s = ('000000' + n).slice(-6);
+    return s.slice(0, 2) + ':' + s.slice(2, 4) + ':' + s.slice(4, 6);
+  }
+
   function spTime() {
+    /* 个股播报用东财涨停池/炸板池里的真实封板时间；统计类播报用当前时刻 */
+    var ev = fmtEventTs(SP_TS);
+    if (ev) return ev;
     var d = new Date();
     return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
   }
@@ -1821,10 +1858,12 @@
     el.className = 'sp-item in';
     el.dataset.k = key;
     el.style.setProperty('--sc', kind.color);
+    SP_TS = '';
+    var txt = pick(SP_POOL[key])();
     el.innerHTML =
       '<span class="sp-time">' + spTime() + '</span>' +
       '<span class="sp-tag">' + kind.label + '</span>' +
-      '<span class="sp-txt">' + pick(SP_POOL[key])() + '</span>';
+      '<span class="sp-txt">' + txt + '</span>';
 
     if (spState.filter !== 'all' && spState.filter !== key) el.style.display = 'none';
 
